@@ -14,8 +14,8 @@ export default async function SetupPasswordPage() {
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
   return (
-    <Card><CardContent className="p-6 sm:p-8">
-      <h1 className="text-2xl font-bold tracking-tight">Choose a secure password</h1>
+    <Card tone="paper"><CardContent className="p-6 sm:p-8">
+      <h1 className="text-4xl font-extrabold leading-none tracking-[-0.045em]">Choose a secure password</h1>
       <p className="mb-6 mt-1.5 text-sm text-muted">Complete your account setup before entering BotLedger.</p>
       <NewPasswordForm />
     </CardContent></Card>

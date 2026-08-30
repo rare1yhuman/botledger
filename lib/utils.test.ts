@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateProgress, isLowStock, remainingTaskCount } from "@/lib/utils";
+import { calculateProgress, coverToneFromId, isLowStock, remainingTaskCount } from "@/lib/utils";
 import type { ProjectTask } from "@/lib/types";
 
 const task = (status: ProjectTask["status"], archived_at: string | null = null) => ({ status, archived_at });
@@ -25,5 +25,15 @@ describe("inventory alerts", () => {
   it("marks stock at or below the threshold as low", () => {
     expect(isLowStock({ available_quantity: 2, low_stock_threshold: 2 })).toBe(true);
     expect(isLowStock({ available_quantity: 3, low_stock_threshold: 2 })).toBe(false);
+  });
+});
+
+describe("cover tones", () => {
+  it("returns the same visual tone for the same record", () => {
+    expect(coverToneFromId("lipo-battery")).toBe(coverToneFromId("lipo-battery"));
+  });
+
+  it("always returns a supported monochrome tone", () => {
+    expect(["paper", "ink", "mist"]).toContain(coverToneFromId("nano-controller"));
   });
 });

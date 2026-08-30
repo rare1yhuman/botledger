@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Track inventory and autonomous robot builds for Copycats · Grobots.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fafafa",
-    theme_color: "#2563eb",
+    background_color: "#e9e8e3",
+    theme_color: "#0a0a0a",
     orientation: "any",
     categories: ["business", "productivity", "utilities"],
     icons: [

@@ -9,14 +9,14 @@ export function Progress({ value, label }: { value: number; label?: string }) {
         </div>
       )}
       <div
-        className="h-1.5 overflow-hidden rounded-full bg-[var(--muted-surface)]"
+        className="h-2 overflow-hidden rounded-full bg-[var(--muted-surface)]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={safeValue}
       >
         <div
-          className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300"
+          className="h-full rounded-full bg-[var(--progress)] transition-[width] duration-300"
           style={{ width: `${safeValue}%` }}
         />
       </div>

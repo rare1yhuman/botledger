@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   const configured = isSupabaseConfigured();
   return (
-    <Card>
+    <Card tone="paper">
       <CardContent className="p-6 sm:p-7">
-        <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+        <h1 className="text-4xl font-extrabold leading-none tracking-[-0.045em]">Welcome back</h1>
         <p className="mb-6 mt-1 text-sm text-muted">Sign in to the Copycats team workspace.</p>
         {!configured && (
           <div className="mb-5 flex gap-3 rounded-xl bg-[var(--warning-soft)] p-3 text-sm text-[var(--warning)]">

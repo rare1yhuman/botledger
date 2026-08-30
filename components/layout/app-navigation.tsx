@@ -23,15 +23,15 @@ export function DesktopNavigation({ role }: { role: UserRole }) {
     ? [...primary, { href: "/admin/users", label: "Team", icon: Users }, { href: "/settings", label: "Settings", icon: Settings }]
     : [...primary, { href: "/settings", label: "Settings", icon: Settings }];
   return (
-    <nav className="space-y-0.5" aria-label="Main navigation">
+    <nav className="space-y-1" aria-label="Main navigation">
       {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           className={cn(
-            "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted transition-colors",
-            active(pathname, href) && "bg-[var(--muted-surface)] text-[var(--foreground)]",
-            !active(pathname, href) && "hover:bg-[var(--muted-surface)] hover:text-[var(--foreground)]",
+            "flex min-h-11 items-center gap-3 rounded-full px-3.5 text-sm font-semibold text-white/55 transition-colors",
+            active(pathname, href) && "bg-[var(--paper)] text-[var(--paper-foreground)]",
+            !active(pathname, href) && "hover:bg-white/10 hover:text-white",
           )}
         >
           <Icon className="h-[18px] w-[18px]" />{label}
@@ -46,7 +46,7 @@ export function MobileNavigation() {
   const links = [...primary.slice(0, 3), primary[3], { href: "/settings", label: "More", icon: MoreHorizontal }];
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-lg md:hidden"
+      className="floating-shadow fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 mx-auto grid max-w-lg grid-cols-5 rounded-[28px] border bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] p-1.5 backdrop-blur-xl md:hidden"
       aria-label="Mobile navigation"
     >
       {links.map(({ href, label, icon: Icon }) => (
@@ -54,8 +54,8 @@ export function MobileNavigation() {
           key={href}
           href={href}
           className={cn(
-            "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium text-muted",
-            active(pathname, href) && "text-[var(--primary)]",
+            "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[9px] font-bold text-muted transition-colors",
+            active(pathname, href) && "bg-[var(--primary)] text-[var(--on-primary)]",
           )}
         >
           <Icon className="h-5 w-5" /><span>{label}</span>

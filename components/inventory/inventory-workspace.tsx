@@ -3,17 +3,19 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useMemo, useState, useTransition } from "react";
-import { AlertTriangle, Archive, Boxes, CheckCircle2, Clock3, History, MapPin, PackagePlus, Pencil, Search, UserRound } from "lucide-react";
+import { AlertTriangle, Archive, Boxes, CheckCircle2, Clock3, History, MapPin, PackagePlus, Pencil, Plus, Search, UserRound } from "lucide-react";
 import type { InventoryCatalogItem, InventoryItemDetails, UserRole } from "@/lib/types";
 import { archiveInventoryItem, loadInventoryItemDetails } from "@/lib/actions/inventory";
-import { formatRelativeTime, isLowStock } from "@/lib/utils";
+import { cn, coverToneClasses, coverToneFromId, formatRelativeTime, isLowStock } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CoverPattern } from "@/components/ui/cover-pattern";
+import { FloatingAction } from "@/components/ui/floating-action";
 
 function ModalFormLoading() {
   return <div className="space-y-4"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-24" /><Skeleton className="h-12" /></div>;
@@ -101,26 +103,30 @@ export function InventoryWorkspace({
   return (
     <>
       {message && <div role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-[var(--success-soft)] p-3 text-sm font-semibold text-[var(--success)]"><CheckCircle2 className="h-4 w-4" />{message}</div>}
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input className="pl-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search items, SKU, category, location…" aria-label="Search inventory" /></div>
-        <Select className="sm:w-48" value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter by category"><option value="all">All categories</option>{categories.map((value) => <option key={value} value={value}>{value}</option>)}</Select>
-        <Button onClick={() => setCheckoutOpen(true)}><PackagePlus className="h-4 w-4" />Check out</Button>
-        {role === "admin" && <Button variant="secondary" onClick={() => setCreateOpen(true)}>Add item</Button>}
+        <Button className="hidden sm:inline-flex" onClick={() => setCheckoutOpen(true)}><PackagePlus className="h-4 w-4" />Check out</Button>
+        {role === "admin" && <Button variant="secondary" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />Add item</Button>}
+      </div>
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter by category">
+        {["all", ...categories].map((value) => <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)} className={cn("min-h-9 shrink-0 rounded-full border px-3.5 text-xs font-bold transition-colors", category === value ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--on-primary)]" : "bg-[var(--surface)] text-muted hover:text-[var(--foreground)]")}>{value === "all" ? "All parts" : value}</button>)}
       </div>
 
       {filtered.length ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((item) => {
             const low = isLowStock(item);
+            const coverTone = coverToneFromId(item.id);
             return (
-              <button key={item.id} type="button" onClick={() => openItem(item.id)} className="rounded-xl border bg-[var(--surface)] p-4 text-left transition-colors hover:bg-[var(--muted-surface)]">
-                <div className={`relative mb-4 h-28 overflow-hidden rounded-lg ${item.available_quantity === 0 ? "bg-[var(--danger-soft)] text-[var(--danger)]" : low ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--muted-surface)] text-muted"}`}>
-                  {item.image_url ? <Image src={item.image_url} alt={item.name} fill sizes="(max-width: 640px) 90vw, (max-width: 1280px) 45vw, 30vw" className="object-cover" /> : <Boxes className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2" />}
+              <button key={item.id} type="button" onClick={() => openItem(item.id)} className={cn("relative overflow-hidden rounded-[24px] border text-left transition-transform hover:-translate-y-0.5", coverToneClasses[coverTone])}>
+                <div className="relative h-36 overflow-hidden border-b border-[var(--border)]">
+                  {item.image_url ? <Image src={item.image_url} alt={item.name} fill sizes="(max-width: 640px) 90vw, (max-width: 1280px) 45vw, 30vw" className="object-cover" /> : <><CoverPattern variant={coverTone === "paper" ? "dots" : "contour"} /><Boxes className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2" /></>}
                   <span className="absolute right-2 top-2"><Badge tone={item.available_quantity === 0 ? "danger" : low ? "warning" : "success"}>{item.available_quantity === 0 ? "Out of stock" : low ? "Low stock" : "Available"}</Badge></span>
                 </div>
-                <h2 className="truncate font-semibold">{item.name}</h2>
-                <p className="mt-1 text-xs text-muted">{item.category || "Uncategorized"}{item.sku ? ` · ${item.sku}` : ""}</p>
-                <div className="mt-5 flex items-end justify-between gap-4"><div><p className="text-2xl font-semibold tabular-nums">{item.available_quantity}<span className="text-base font-medium text-muted"> / {item.total_quantity}</span></p><p className="text-xs text-muted">units available</p></div>{item.holderCount > 0 && <div className="flex items-center gap-1.5 text-xs font-medium text-muted"><UserRound className="h-4 w-4" />{item.holderCount} holder{item.holderCount === 1 ? "" : "s"}</div>}</div>
+                <div className="relative p-4"><h2 className="truncate font-bold">{item.name}</h2>
+                  <p className="mt-1 text-xs text-muted">{item.category || "Uncategorized"}{item.sku ? ` · ${item.sku}` : ""}</p>
+                  <div className="mt-5 flex items-end justify-between gap-4"><div><p className="text-2xl font-extrabold tabular-nums">{item.available_quantity}<span className="text-base font-medium text-muted"> / {item.total_quantity}</span></p><p className="text-xs text-muted">units available</p></div>{item.holderCount > 0 && <div className="flex items-center gap-1.5 text-xs font-medium text-muted"><UserRound className="h-4 w-4" />{item.holderCount} holder{item.holderCount === 1 ? "" : "s"}</div>}</div>
+                </div>
               </button>
             );
           })}
@@ -134,14 +140,14 @@ export function InventoryWorkspace({
         {createOpen && <InventoryItemForm onSaved={() => completed("Inventory item added.")} />}
       </Modal>
 
-      <Modal open={Boolean(selected && !editing)} onClose={() => setSelectedId(undefined)} title={selected?.name ?? "Item details"} description={selected?.sku ?? selected?.category ?? undefined} wide>
+      <Modal open={Boolean(selected && !editing)} onClose={() => setSelectedId(undefined)} title={selected?.name ?? "Item details"} description={selected?.sku ?? selected?.category ?? undefined} wide mobileMode="fullscreen">
         {selected && (
           <div className="space-y-6">
-            {selected.image_url && <div className="relative h-56 overflow-hidden rounded-xl border bg-[var(--muted-surface)] sm:h-72"><Image src={selected.image_url} alt={selected.name} fill sizes="(max-width: 640px) 92vw, 720px" className="object-contain" priority /></div>}
+            {selected.image_url && <div className="relative h-56 overflow-hidden rounded-[24px] bg-[var(--muted-surface)] sm:h-72"><Image src={selected.image_url} alt={selected.name} fill sizes="(max-width: 640px) 92vw, 720px" className="object-cover" priority /></div>}
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border p-4"><p className="text-xs font-medium text-muted">Available</p><p className="mt-1 text-2xl font-semibold">{selected.available_quantity}</p></div>
-              <div className="rounded-lg border p-4"><p className="text-xs font-medium text-muted">Total owned</p><p className="mt-1 text-2xl font-semibold">{selected.total_quantity}</p></div>
-              <div className="rounded-lg border p-4"><p className="text-xs font-medium text-muted">Alert threshold</p><p className="mt-1 text-2xl font-semibold">{selected.low_stock_threshold}</p></div>
+              <div className="rounded-[20px] bg-[var(--ink)] p-4 text-[var(--ink-foreground)]"><p className="text-xs font-medium opacity-60">Available</p><p className="mt-1 text-2xl font-extrabold">{selected.available_quantity}</p></div>
+              <div className="rounded-[20px] bg-[var(--paper)] p-4 text-[var(--paper-foreground)]"><p className="text-xs font-medium opacity-60">Total owned</p><p className="mt-1 text-2xl font-extrabold">{selected.total_quantity}</p></div>
+              <div className="rounded-[20px] bg-[var(--mist)] p-4 text-[var(--mist-foreground)]"><p className="text-xs font-medium opacity-60">Alert threshold</p><p className="mt-1 text-2xl font-extrabold">{selected.low_stock_threshold}</p></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border p-4"><div className="flex items-center gap-2 text-sm font-bold"><MapPin className="h-4 w-4 text-[var(--primary)]" />Storage location</div><p className="mt-2 text-sm text-muted">{selected.storage_location || "Not specified"}</p></div>
@@ -168,6 +174,7 @@ export function InventoryWorkspace({
       <Modal open={Boolean(selected && editing)} onClose={() => setEditing(false)} title={`Edit ${selected?.name ?? "item"}`} description="Stock adjustments are added to the permanent history.">
         {selected && editing && <InventoryItemForm key={selected.updated_at} item={selected} onSaved={() => { const itemId = selected.id; setSelectedId(undefined); setDetailsByItem((current) => { const next = { ...current }; delete next[itemId]; return next; }); completed("Inventory item updated."); }} />}
       </Modal>
+      <FloatingAction icon={PackagePlus} label="Check out items" onClick={() => setCheckoutOpen(true)} />
     </>
   );
 }

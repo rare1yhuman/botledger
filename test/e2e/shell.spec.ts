@@ -15,3 +15,11 @@ test("publishes an installable manifest and offline page", async ({ page, reques
   await page.goto("/offline");
   await expect(page.getByRole("heading", { name: "You’re offline" })).toBeVisible();
 });
+
+test("keeps the paper-and-ink sign-in usable in dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/login");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+});
