@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, requireProfile } from "@/lib/queries/auth";
 import { projectSchema, taskSchema, updateSchema } from "@/lib/validation/projects";
 import type { ActionResult, ProjectStatus, TaskStatus } from "@/lib/types";
@@ -18,18 +19,70 @@ function fail(error: { message: string; code?: string } | null): ActionResult {
   return { ok: false, code: code ?? error?.code, error: code ? messages[code] : error?.message ?? "Something went wrong." };
 }
 
+const MAX_PROJECT_IMAGE_BYTES = 2 * 1024 * 1024;
+const PROJECT_IMAGE_TYPES = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/avif", "avif"],
+]);
+
+function getProjectImage(formData: FormData): ActionResult<File | null> {
+  const value = formData.get("image");
+  if (!(value instanceof File) || value.size === 0) return { ok: true, data: null };
+  if (value.size > MAX_PROJECT_IMAGE_BYTES) return { ok: false, error: "Choose an image smaller than 2 MB." };
+  if (!PROJECT_IMAGE_TYPES.has(value.type)) return { ok: false, error: "Use a JPG, PNG, WebP, or AVIF image." };
+  return { ok: true, data: value };
+}
+
+async function uploadProjectImage(file: File) {
+  const extension = PROJECT_IMAGE_TYPES.get(file.type)!;
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const { error } = await createAdminClient().storage.from("project-images").upload(path, await file.arrayBuffer(), {
+    contentType: file.type,
+    cacheControl: "3600",
+    upsert: false,
+  });
+  return error ? { path: null, error } : { path, error: null };
+}
+
+async function removeProjectImage(path: string | null | undefined) {
+  if (path) await createAdminClient().storage.from("project-images").remove([path]);
+}
+
 export async function saveProject(_previous: ProjectFormState, formData: FormData): Promise<ProjectFormState> {
   const profile = await requireAdmin();
   const parsed = projectSchema.safeParse({ id: formData.get("id") || undefined, name: formData.get("name"), description: formData.get("description") });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message };
+  const imageResult = getProjectImage(formData);
+  if (!imageResult.ok) return { ok: false, error: imageResult.error };
   const supabase = await createClient();
   const values = { name: parsed.data.name, description: parsed.data.description || null };
+  let uploadedImagePath: string | null = null;
+  if (imageResult.data) {
+    const upload = await uploadProjectImage(imageResult.data);
+    if (upload.error || !upload.path) return fail(upload.error);
+    uploadedImagePath = upload.path;
+  }
   if (parsed.data.id) {
-    const { error } = await supabase.from("projects").update({ ...values, updated_at: new Date().toISOString() }).eq("id", parsed.data.id);
-    if (error) return fail(error);
+    const { data: existingProject, error: existingError } = await supabase.from("projects").select("image_path").eq("id", parsed.data.id).single();
+    if (existingError) {
+      await removeProjectImage(uploadedImagePath);
+      return fail(existingError);
+    }
+    const nextImagePath = uploadedImagePath ?? (formData.get("removeImage") === "on" ? null : existingProject.image_path);
+    const { error } = await supabase.from("projects").update({ ...values, image_path: nextImagePath, updated_at: new Date().toISOString() }).eq("id", parsed.data.id);
+    if (error) {
+      await removeProjectImage(uploadedImagePath);
+      return fail(error);
+    }
+    if (existingProject.image_path && existingProject.image_path !== nextImagePath) await removeProjectImage(existingProject.image_path);
   } else {
-    const { data, error } = await supabase.from("projects").insert({ ...values, created_by: profile.id }).select("id").single();
-    if (error) return fail(error);
+    const { data, error } = await supabase.from("projects").insert({ ...values, image_path: uploadedImagePath, created_by: profile.id }).select("id").single();
+    if (error) {
+      await removeProjectImage(uploadedImagePath);
+      return fail(error);
+    }
     revalidatePath("/"); revalidatePath("/projects");
     return { ok: true, id: data.id };
   }

@@ -5,7 +5,7 @@ import { ServiceWorkerRegistration } from "@/components/layout/service-worker";
 
 export const metadata: Metadata = {
   title: { default: "BotLedger", template: "%s · BotLedger" },
-  description: "Inventory custody and robot build progress for autonomous robotics teams.",
+  description: "Inventory and robot build operations for Copycats, the autonomous group of Grobots.",
   applicationName: "BotLedger",
   appleWebApp: { capable: true, title: "BotLedger", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
@@ -16,8 +16,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d111b" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
   ],
 };
 

@@ -1,15 +1,20 @@
 import { z } from "zod";
 
+const optionalFormText = (maxLength: number) => z.preprocess(
+  (value) => value == null ? "" : value,
+  z.string().trim().max(maxLength),
+);
+
 export const inventoryItemSchema = z.object({
   id: z.uuid().optional(),
   name: z.string().trim().min(2, "Enter an item name.").max(100),
-  sku: z.string().trim().max(50).optional().or(z.literal("")),
-  category: z.string().trim().max(60).optional().or(z.literal("")),
-  storageLocation: z.string().trim().max(100).optional().or(z.literal("")),
-  notes: z.string().trim().max(500).optional().or(z.literal("")),
+  sku: optionalFormText(50),
+  category: optionalFormText(60),
+  storageLocation: optionalFormText(100),
+  notes: optionalFormText(500),
   totalQuantity: z.coerce.number().int().min(0).max(1_000_000),
   lowStockThreshold: z.coerce.number().int().min(0).max(1_000_000),
-  adjustmentReason: z.string().trim().max(250).optional().or(z.literal("")),
+  adjustmentReason: optionalFormText(250),
 });
 
 export const checkoutLinesSchema = z

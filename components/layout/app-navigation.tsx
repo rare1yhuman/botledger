@@ -23,14 +23,14 @@ export function DesktopNavigation({ role }: { role: UserRole }) {
     ? [...primary, { href: "/admin/users", label: "Team", icon: Users }, { href: "/settings", label: "Settings", icon: Settings }]
     : [...primary, { href: "/settings", label: "Settings", icon: Settings }];
   return (
-    <nav className="space-y-1" aria-label="Main navigation">
+    <nav className="space-y-0.5" aria-label="Main navigation">
       {links.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
           className={cn(
-            "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-muted transition-colors",
-            active(pathname, href) && "bg-[var(--primary-soft)] text-[var(--primary)]",
+            "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted transition-colors",
+            active(pathname, href) && "bg-[var(--muted-surface)] text-[var(--foreground)]",
             !active(pathname, href) && "hover:bg-[var(--muted-surface)] hover:text-[var(--foreground)]",
           )}
         >
@@ -46,7 +46,7 @@ export function MobileNavigation() {
   const links = [...primary.slice(0, 3), primary[3], { href: "/settings", label: "More", icon: MoreHorizontal }];
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-lg md:hidden"
       aria-label="Mobile navigation"
     >
       {links.map(({ href, label, icon: Icon }) => (
@@ -54,7 +54,7 @@ export function MobileNavigation() {
           key={href}
           href={href}
           className={cn(
-            "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold text-muted",
+            "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium text-muted",
             active(pathname, href) && "text-[var(--primary)]",
           )}
         >

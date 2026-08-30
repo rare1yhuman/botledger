@@ -1,6 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { redirect, RedirectType } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { loginSchema, newPasswordSchema } from "@/lib/validation/auth";
@@ -41,9 +42,19 @@ export async function loginAction(
 export async function logoutAction() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
-  redirect("/login");
+
+  const cookieStore = await cookies();
+  cookieStore.getAll()
+    .filter(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"))
+    .forEach(({ name }) => cookieStore.set(name, "", {
+      expires: new Date(0),
+      maxAge: 0,
+      path: "/",
+    }));
+
+  redirect("/login", RedirectType.replace);
 }
 
 export async function requestPasswordResetAction(

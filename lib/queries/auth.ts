@@ -7,14 +7,15 @@ import { isSupabaseConfigured } from "@/lib/env";
 export const getCurrentSession = cache(async () => {
   if (!isSupabaseConfigured()) redirect("/login");
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = typeof data?.claims?.sub === "string" ? data.claims.sub : undefined;
+  return { supabase, userId: error ? undefined : userId };
 });
 
 export const requireProfile = cache(async (): Promise<Profile> => {
-  const { supabase, user } = await getCurrentSession();
-  if (!user) redirect("/login");
-  const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  const { supabase, userId } = await getCurrentSession();
+  if (!userId) redirect("/login");
+  const { data: profile, error } = await supabase.from("profiles").select("*").eq("id", userId).single();
   if (error || !profile?.is_active) {
     await supabase.auth.signOut();
     redirect("/login");

@@ -1,15 +1,16 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
+import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import { saveInventoryItem, type InventoryFormState } from "@/lib/actions/inventory";
-import type { InventoryItem } from "@/lib/types";
+import type { InventoryCatalogItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 
 const initialState: InventoryFormState = { ok: false };
 
-export function InventoryItemForm({ item, onSaved }: { item?: InventoryItem; onSaved(): void }) {
+export function InventoryItemForm({ item, onSaved }: { item?: InventoryCatalogItem; onSaved(): void }) {
   const [state, action, pending] = useActionState(saveInventoryItem, initialState);
   useEffect(() => { if (state.ok) onSaved(); }, [state.ok, onSaved]);
   return (
@@ -22,6 +23,13 @@ export function InventoryItemForm({ item, onSaved }: { item?: InventoryItem; onS
         <div><Label htmlFor="item-category">Category</Label><Input id="item-category" name="category" defaultValue={item?.category ?? ""} placeholder="Power" /></div>
       </div>
       <div><Label htmlFor="item-location">Storage location</Label><Input id="item-location" name="storageLocation" defaultValue={item?.storage_location ?? ""} placeholder="Electronics cabinet · Shelf 2" /></div>
+      <div>
+        <Label htmlFor="item-image">Part photo <span className="font-normal text-muted">(optional)</span></Label>
+        {item?.image_url && <div className="relative mb-3 h-36 overflow-hidden rounded-xl border bg-[var(--muted-surface)]"><Image src={item.image_url} alt={`Current photo of ${item.name}`} fill sizes="(max-width: 640px) 90vw, 560px" className="object-contain" /></div>}
+        <Input id="item-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+        <p className="mt-1.5 text-xs text-muted">JPG, PNG, WebP, or AVIF · maximum 2 MB</p>
+        {item?.image_path && <label className="mt-3 flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="removeImage" className="h-4 w-4 rounded border" />Remove the current photo</label>}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><Label htmlFor="item-total">Total quantity</Label><Input id="item-total" name="totalQuantity" type="number" min={0} step={1} defaultValue={item?.total_quantity ?? 0} required /></div>
         <div><Label htmlFor="item-alert">Low-stock alert at</Label><Input id="item-alert" name="lowStockThreshold" type="number" min={0} step={1} defaultValue={item?.low_stock_threshold ?? 0} required /></div>

@@ -13,9 +13,9 @@ export function buttonClass({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
     size === "default" && "px-4 py-2.5 text-sm",
-    size === "sm" && "min-h-9 rounded-lg px-3 py-1.5 text-sm",
+    size === "sm" && "min-h-9 px-3 py-1.5 text-sm",
     size === "icon" && "h-11 w-11 p-0",
     variant === "primary" && "bg-[var(--primary)] text-white hover:bg-[var(--primary-strong)]",
     variant === "secondary" && "border bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--muted-surface)]",

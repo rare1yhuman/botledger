@@ -1,21 +1,23 @@
 import { createClient } from "@/lib/supabase/server";
-import type { CustodyBalance, InventoryEvent, InventoryItem, Profile } from "@/lib/types";
+import type { CustodyBalance, InventoryCatalogItem, InventoryItem } from "@/lib/types";
 
 export async function getInventoryData(includeArchived = false) {
   const supabase = await createClient();
-  let itemsQuery = supabase.from("inventory_items").select("*").order("name");
+  let itemsQuery = supabase.from("inventory_items").select("id,name,sku,category,storage_location,notes,image_path,total_quantity,available_quantity,low_stock_threshold,is_archived,created_at,updated_at,item_custody(user_id)").order("name");
   if (!includeArchived) itemsQuery = itemsQuery.eq("is_archived", false);
-  const [itemsResult, custodyResult, eventsResult, profilesResult] = await Promise.all([
-    itemsQuery,
-    supabase.from("item_custody").select("*").gt("quantity", 0),
-    supabase.from("inventory_events").select("*").order("created_at", { ascending: false }).limit(200),
-    supabase.from("profiles").select("id,display_name,role,is_active,must_change_password,created_at").order("display_name"),
-  ]);
+  const { data } = await itemsQuery;
+  const rows = (data ?? []) as unknown as Array<InventoryItem & { item_custody?: Array<{ user_id: string }> }>;
+  const imagePaths = rows.flatMap((item) => item.image_path ? [item.image_path] : []);
+  const signedImages = imagePaths.length
+    ? await supabase.storage.from("part-images").createSignedUrls(imagePaths, 60 * 60)
+    : { data: [] };
+  const imageUrls = new Map((signedImages.data ?? []).map((image) => [image.path, image.signedUrl]));
   return {
-    items: (itemsResult.data ?? []) as InventoryItem[],
-    custody: (custodyResult.data ?? []) as CustodyBalance[],
-    events: (eventsResult.data ?? []) as InventoryEvent[],
-    profiles: (profilesResult.data ?? []) as Profile[],
+    items: rows.map(({ item_custody, ...item }) => ({
+      ...item,
+      holderCount: item_custody?.length ?? 0,
+      image_url: item.image_path ? imageUrls.get(item.image_path) ?? null : null,
+    })) as InventoryCatalogItem[],
   };
 }
 

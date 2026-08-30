@@ -2,12 +2,12 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BotLedger — Autonomous Team Operations",
+    name: "BotLedger — Copycats · Grobots",
     short_name: "BotLedger",
-    description: "Track robotics inventory, custody, project tasks, and build updates.",
+    description: "Track inventory and autonomous robot builds for Copycats · Grobots.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f6f8fb",
+    background_color: "#fafafa",
     theme_color: "#2563eb",
     orientation: "any",
     categories: ["business", "productivity", "utilities"],

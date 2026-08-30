@@ -1,6 +1,25 @@
-# BotLedger
+# BotLedger — Copycats · Grobots
 
-BotLedger is a private, installable web app for autonomous robotics teams. It keeps shared inventory accurate, records which teammate holds each item, and turns robot tasks into visible build progress.
+BotLedger is the private operations workspace for **Copycats**, the autonomous robotics group of **Grobots**. It keeps shared inventory accurate, records which teammate holds each item, and turns robot tasks into visible build progress.
+
+## Our team
+
+- **Autonomous group:** Copycats
+- **Club:** Grobots
+- **Co-Leads:** Rishi Mandal and Vansh Goyal
+- **Junior:** Mayank Gaur
+
+Special mention to **Mayank Gaur** for working hard.
+
+## Achievements
+
+| Category | Competition | Result |
+| --- | --- | --- |
+| LFR | MUIT | 🥇 1st |
+| LFR | BBD Utkarsh | 🥈 2nd |
+| LFR | CSJMU | 🥈 2nd |
+| LFR | HBTU | 🥈 2nd and 🏅 4th |
+| Maze Solver | IIT BHU | 🥈 2nd and 🏅 4th |
 
 ## What is included
 

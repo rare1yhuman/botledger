@@ -8,6 +8,19 @@ describe("inventory validation", () => {
     expect(inventoryItemSchema.safeParse({ name: "LiPo Battery", totalQuantity: 4, lowStockThreshold: 1 }).success).toBe(true);
   });
 
+  it("accepts a create-item form payload without the edit-only adjustment reason", () => {
+    expect(inventoryItemSchema.safeParse({
+      name: "LiPo Battery 4S",
+      sku: "BAT-LIPO-4S",
+      category: "Power",
+      storageLocation: "Electronics cabinet · Shelf 2",
+      notes: "",
+      totalQuantity: "0",
+      lowStockThreshold: "0",
+      adjustmentReason: null,
+    }).success).toBe(true);
+  });
+
   it("rejects fractional stock and duplicate checkout rows", () => {
     expect(inventoryItemSchema.safeParse({ name: "Nano", totalQuantity: 1.5, lowStockThreshold: 0 }).success).toBe(false);
     expect(checkoutLinesSchema.safeParse([{ itemId: battery, quantity: 1 }, { itemId: battery, quantity: 1 }]).success).toBe(false);

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { calculateProgress, remainingTaskCount } from "@/lib/utils";
@@ -5,33 +6,55 @@ import type { Profile, Project, ProjectTask, ProjectUpdate } from "@/lib/types";
 
 export async function getProjectsData() {
   const supabase = await createClient();
-  const [{ data: projectsData }, { data: tasksData }] = await Promise.all([
-    supabase.from("projects").select("*").order("updated_at", { ascending: false }),
-    supabase.from("project_tasks").select("*").is("archived_at", null),
-  ]);
-  const tasks = (tasksData ?? []) as ProjectTask[];
-  return ((projectsData ?? []) as Project[]).map((project) => {
-    const projectTasks = tasks.filter((task) => task.project_id === project.id);
-    return { ...project, tasks: projectTasks, progress: calculateProgress(projectTasks), remainingTasks: remainingTaskCount(projectTasks) };
+  const { data } = await supabase
+    .from("projects")
+    .select("id,name,description,image_path,status,created_by,created_at,updated_at,project_tasks(id,project_id,title,description,status,assignee_id,due_date,archived_at,created_by,updated_by,created_at,updated_at)")
+    .order("updated_at", { ascending: false });
+  const projects = (data ?? []) as unknown as Array<Project & { project_tasks: ProjectTask[] }>;
+  const imagePaths = projects.flatMap((project) => project.image_path ? [project.image_path] : []);
+  const signedImages = imagePaths.length
+    ? await supabase.storage.from("project-images").createSignedUrls(imagePaths, 60 * 60)
+    : { data: [] };
+  const imageUrls = new Map((signedImages.data ?? []).map((image) => [image.path, image.signedUrl]));
+  return projects.map(({ project_tasks, ...project }) => {
+    const projectTasks = project_tasks.filter((task) => task.archived_at === null);
+    return {
+      ...project,
+      image_url: project.image_path ? imageUrls.get(project.image_path) ?? null : null,
+      tasks: projectTasks,
+      progress: calculateProgress(projectTasks),
+      remainingTasks: remainingTaskCount(projectTasks),
+    };
   });
 }
 
+export const getProject = cache(async (projectId: string): Promise<Project> => {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("id,name,description,image_path,status,created_by,created_at,updated_at")
+    .eq("id", projectId)
+    .single();
+  if (!data) notFound();
+  const signedImage = data.image_path
+    ? await supabase.storage.from("project-images").createSignedUrl(data.image_path, 60 * 60)
+    : null;
+  return { ...data, image_url: signedImage?.data?.signedUrl ?? null } as Project;
+});
+
 export async function getProjectDetail(projectId: string) {
   const supabase = await createClient();
-  const [projectResult, tasksResult, updatesResult, profilesResult] = await Promise.all([
-    supabase.from("projects").select("*").eq("id", projectId).single(),
-    supabase.from("project_tasks").select("*").eq("project_id", projectId).is("archived_at", null).order("created_at"),
-    supabase.from("project_updates").select("*").eq("project_id", projectId).is("deleted_at", null).order("created_at", { ascending: false }),
+  const [project, tasksResult, updatesResult, profilesResult] = await Promise.all([
+    getProject(projectId),
+    supabase.from("project_tasks").select("id,project_id,title,description,status,assignee_id,due_date,archived_at,created_by,updated_by,created_at,updated_at").eq("project_id", projectId).is("archived_at", null).order("created_at"),
+    supabase.from("project_updates").select("id,project_id,author_id,body,progress_snapshot,completed_task_snapshot,total_task_snapshot,deleted_at,created_at,updated_at").eq("project_id", projectId).is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.from("profiles").select("id,display_name,role,is_active,must_change_password,created_at").eq("is_active", true).order("display_name"),
   ]);
-  if (!projectResult.data) notFound();
   const tasks = (tasksResult.data ?? []) as ProjectTask[];
   return {
-    project: projectResult.data as Project,
+    project,
     tasks,
     updates: (updatesResult.data ?? []) as ProjectUpdate[],
     profiles: (profilesResult.data ?? []) as Profile[],
-    progress: calculateProgress(tasks),
-    remainingTasks: remainingTaskCount(tasks),
   };
 }

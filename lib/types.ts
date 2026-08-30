@@ -19,12 +19,36 @@ export interface InventoryItem {
   category: string | null;
   storage_location: string | null;
   notes: string | null;
+  image_path: string | null;
   total_quantity: number;
   available_quantity: number;
   low_stock_threshold: number;
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface InventoryCatalogItem extends InventoryItem {
+  holderCount: number;
+  image_url: string | null;
+}
+
+export interface InventoryItemDetails {
+  holders: Array<{
+    userId: string;
+    displayName: string;
+    quantity: number;
+  }>;
+  events: Array<{
+    id: string;
+    eventType: InventoryEventType;
+    quantity: number;
+    totalBefore: number | null;
+    totalAfter: number | null;
+    actorName: string;
+    reason: string | null;
+    createdAt: string;
+  }>;
 }
 
 export interface CustodyBalance {
@@ -53,6 +77,8 @@ export interface Project {
   id: string;
   name: string;
   description: string | null;
+  image_path: string | null;
+  image_url: string | null;
   status: ProjectStatus;
   created_by: string;
   created_at: string;
@@ -93,6 +119,42 @@ export interface ProjectWithProgress extends Project {
   tasks: ProjectTask[];
   progress: number;
   remainingTasks: number;
+}
+
+export interface DashboardSnapshot {
+  stats: {
+    availableUnits: number;
+    lowStockItems: number;
+    itemsWithCurrentUser: number;
+    remainingTasks: number;
+  };
+  activeBuilds: Array<{
+    id: string;
+    name: string;
+    description: string | null;
+    progress: number;
+    remainingTasks: number;
+  }>;
+  lowStock: Array<{
+    id: string;
+    name: string;
+    category: string | null;
+    availableQuantity: number;
+    totalQuantity: number;
+  }>;
+  currentCustody: Array<{
+    itemId: string;
+    name: string;
+    storageLocation: string | null;
+    quantity: number;
+  }>;
+  recentUpdates: Array<{
+    id: string;
+    projectId: string;
+    body: string;
+    progressSnapshot: number;
+    createdAt: string;
+  }>;
 }
 
 export interface ActionResult<T = undefined> {

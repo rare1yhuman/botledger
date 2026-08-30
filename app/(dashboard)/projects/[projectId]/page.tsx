@@ -3,12 +3,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProjectDetailWorkspace } from "@/components/projects/project-detail-workspace";
 import { requireProfile } from "@/lib/queries/auth";
-import { getProjectDetail } from "@/lib/queries/projects";
+import { getProject, getProjectDetail } from "@/lib/queries/projects";
 
 export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }): Promise<Metadata> {
   const { projectId } = await params;
-  const data = await getProjectDetail(projectId);
-  return { title: data.project.name };
+  const project = await getProject(projectId);
+  return { title: project.name };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ projectId: string }> }) {

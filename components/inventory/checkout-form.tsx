@@ -35,7 +35,7 @@ export function CheckoutForm({ items, onComplete }: { items: InventoryItem[]; on
         {lines.map((line, index) => {
           const selected = items.find((item) => item.id === line.itemId);
           return (
-            <div key={index} className="rounded-2xl border p-4">
+            <div key={index} className="rounded-lg border p-4">
               <div className="grid grid-cols-[minmax(0,1fr)_90px] gap-3">
                 <div><Label htmlFor={`checkout-item-${index}`}>Item</Label><Select id={`checkout-item-${index}`} value={line.itemId} onChange={(event) => updateLine(index, { itemId: event.target.value })}><option value="">Choose an item</option>{availableItems.map((item) => <option key={item.id} value={item.id} disabled={lines.some((other, otherIndex) => otherIndex !== index && other.itemId === item.id)}>{item.name} · {item.available_quantity} available</option>)}</Select></div>
                 <div><Label htmlFor={`checkout-quantity-${index}`}>Quantity</Label><Input id={`checkout-quantity-${index}`} type="number" min={1} max={selected?.available_quantity} value={line.quantity} onChange={(event) => updateLine(index, { quantity: Number(event.target.value) })} /></div>
