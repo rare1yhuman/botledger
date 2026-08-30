@@ -30,6 +30,7 @@ export async function checkoutItems(lines: unknown): Promise<ActionResult> {
   const { error } = await supabase.rpc("checkout_items", { p_lines: parsed.data });
   if (error) return databaseError(error);
   revalidatePath("/"); revalidatePath("/inventory"); revalidatePath("/my-items");
+  parsed.data.forEach((line) => revalidatePath(`/inventory/${line.itemId}`));
   return { ok: true };
 }
 
@@ -44,7 +45,7 @@ export async function returnItem(itemId: string, quantity: number, holderId?: st
     : { p_item_id: parsed.data.itemId, p_quantity: parsed.data.quantity };
   const { error } = await supabase.rpc(functionName, args);
   if (error) return databaseError(error);
-  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath("/my-items");
+  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath(`/inventory/${parsed.data.itemId}`); revalidatePath("/my-items");
   return { ok: true };
 }
 
@@ -207,7 +208,7 @@ export async function saveInventoryItem(
     revalidatePath("/"); revalidatePath("/inventory");
     return { ok: true, itemId: data.id };
   }
-  revalidatePath("/"); revalidatePath("/inventory");
+  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath(`/inventory/${input.id}`);
   return { ok: true, itemId: input.id };
 }
 
@@ -218,6 +219,6 @@ export async function archiveInventoryItem(itemId: string): Promise<ActionResult
   const supabase = await createClient();
   const { error } = await supabase.rpc("archive_inventory_item", { p_item_id: parsed.data });
   if (error) return databaseError(error);
-  revalidatePath("/"); revalidatePath("/inventory");
+  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath(`/inventory/${parsed.data}`);
   return { ok: true };
 }

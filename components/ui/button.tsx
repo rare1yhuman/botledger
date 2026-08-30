@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "ghost" | "danger" | "inverse";
 
 export function buttonClass({
   variant = "primary",
@@ -13,14 +13,15 @@ export function buttonClass({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
     size === "default" && "px-4 py-2.5 text-sm",
     size === "sm" && "min-h-9 px-3 py-1.5 text-sm",
     size === "icon" && "h-11 w-11 p-0",
-    variant === "primary" && "bg-[var(--primary)] text-[var(--on-primary)] hover:bg-[var(--primary-strong)]",
-    variant === "secondary" && "border bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--muted-surface)]",
-    variant === "ghost" && "text-[var(--muted)] hover:bg-[var(--muted-surface)] hover:text-[var(--foreground)]",
-    variant === "danger" && "bg-[var(--danger-soft)] text-[var(--danger)] hover:brightness-95",
+    variant === "primary" && "border border-transparent bg-[var(--action-primary-bg)] text-[var(--action-primary-fg)] hover:bg-[var(--action-primary-hover)]",
+    variant === "secondary" && "border bg-[var(--action-secondary-bg)] text-[var(--action-secondary-fg)] hover:bg-[var(--action-secondary-hover)]",
+    (variant === "quiet" || variant === "ghost") && "border border-transparent text-[var(--muted)] hover:bg-[var(--muted-surface)] hover:text-[var(--foreground)]",
+    variant === "danger" && "border border-transparent bg-[var(--danger-strong)] text-[var(--danger-foreground)] hover:bg-[#741710]",
+    variant === "inverse" && "border border-transparent bg-[var(--action-inverse-bg)] text-[var(--action-inverse-fg)] hover:bg-[var(--action-inverse-hover)]",
     className,
   );
 }

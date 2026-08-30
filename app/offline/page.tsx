@@ -6,10 +6,10 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export default function OfflinePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--ink)] p-5 text-[var(--ink-foreground)]">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--background)] p-5">
       <div className="w-full max-w-md">
-        <div className="mb-6 flex justify-center"><Logo inverse /></div>
-        <Card tone="paper">
+        <div className="mb-6 flex justify-center"><Logo /></div>
+        <Card>
           <CardContent className="flex flex-col items-center py-10 text-center">
             <span className="mb-4 text-[var(--warning)]">
               <WifiOff className="h-7 w-7" />

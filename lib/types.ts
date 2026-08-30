@@ -51,6 +51,8 @@ export interface InventoryItemDetails {
   }>;
 }
 
+export type InventoryItemWorkspace = InventoryCatalogItem & InventoryItemDetails;
+
 export interface CustodyBalance {
   item_id: string;
   user_id: string;
@@ -155,6 +157,16 @@ export interface DashboardSnapshot {
     progressSnapshot: number;
     createdAt: string;
   }>;
+  assignedTasks: DashboardTaskSummary[];
+}
+
+export interface DashboardTaskSummary {
+  id: string;
+  projectId: string;
+  projectName: string;
+  title: string;
+  status: TaskStatus;
+  dueDate: string | null;
 }
 
 export interface ActionResult<T = undefined> {

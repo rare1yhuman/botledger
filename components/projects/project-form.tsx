@@ -24,7 +24,7 @@ export function ProjectForm({ project, onSaved }: { project?: Project; onSaved()
         <p className="mt-1.5 text-xs text-muted">JPG, PNG, WebP, or AVIF · maximum 2 MB</p>
         {project?.image_path && <label className="mt-3 flex items-center gap-2 text-sm text-muted"><input type="checkbox" name="removeImage" className="h-4 w-4 rounded border" />Remove the current photo</label>}
       </div>
-      <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{project ? "Save project" : "Create project"}</Button>
+      <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 className="h-4 w-4 animate-spin" />}{project ? "Save build" : "Create build"}</Button>
     </form>
   );
 }

@@ -1,32 +1,27 @@
-import { LogOut } from "lucide-react";
+import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { DesktopNavigation, MobileNavigation } from "@/components/layout/app-navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { InstallButton } from "@/components/layout/install-button";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { logoutAction } from "@/lib/actions/auth";
 import type { Profile } from "@/lib/types";
 
 export function AppShell({ profile, children }: { profile: Profile; children: React.ReactNode }) {
   return (
     <div className="app-shell">
-      <aside className="sticky top-0 hidden h-screen flex-col bg-[var(--ink)] p-3 text-[var(--ink-foreground)] md:flex">
-        <div className="px-2 py-2.5"><Logo inverse /></div>
-        <div className="mt-5 flex-1"><DesktopNavigation role={profile.role} /></div>
-        <div className="space-y-2">
-          <InstallButton />
-          <div className="flex items-center gap-3 border-t border-white/10 px-1 pt-3 [--foreground:#f8f3e4] [--muted:rgba(248,243,228,0.62)] [--muted-surface:rgba(248,243,228,0.12)]">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r bg-[var(--surface)] p-3 md:flex">
+        <div className="px-2 py-2.5"><Logo /></div>
+        <div className="mt-6 flex-1"><DesktopNavigation role={profile.role} /></div>
+        <div className="border-t pt-3">
+          <Link href="/my-items" className="flex items-center gap-3 rounded-xl p-2 hover:bg-[var(--muted-surface)]">
             <Avatar name={profile.display_name} />
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{profile.display_name}</p><p className="text-xs capitalize text-white/55">{profile.role}</p></div>
-            <ThemeToggle />
-            <form action={logoutAction}><Button type="submit" size="icon" variant="ghost" aria-label="Sign out"><LogOut className="h-4 w-4" /></Button></form>
-          </div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{profile.display_name}</p><p className="text-xs capitalize text-muted">{profile.role}</p></div>
+          </Link>
+          <div className="mt-1 px-1"><ThemeToggle /></div>
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between bg-[color-mix(in_srgb,var(--background)_88%,transparent)] px-4 backdrop-blur-xl md:hidden">
-          <Logo /><div className="flex items-center gap-1"><ThemeToggle /><Avatar name={profile.display_name} size="sm" /></div>
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-[color-mix(in_srgb,var(--background)_94%,transparent)] px-4 backdrop-blur-xl md:hidden">
+          <Logo /><Link href="/my-items" aria-label="Open my account"><Avatar name={profile.display_name} size="sm" /></Link>
         </header>
         <main className="main-content"><div className="page-container">{children}</div></main>
       </div>
