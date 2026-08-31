@@ -16,7 +16,7 @@ export default function OfflinePage() {
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight">You’re offline</h1>
             <p className="mt-2 text-sm text-muted">Reconnect to keep Copycats inventory and project data accurate.</p>
-            <Link href="/" className={buttonClass({ className: "mt-6" })}>Try again</Link>
+            <Link href="/inventory" className={buttonClass({ className: "mt-6" })}>Try again</Link>
           </CardContent>
         </Card>
       </div>

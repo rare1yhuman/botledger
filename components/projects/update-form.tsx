@@ -16,7 +16,7 @@ export function UpdateForm({ projectId, update, onSaved }: { projectId: string; 
       {update && <input type="hidden" name="id" value={update.id} />}
       {state.error && <p role="alert" className="rounded-xl bg-[var(--danger-soft)] p-3 text-sm text-[var(--danger)]">{state.error}</p>}
       <Textarea name="body" defaultValue={update?.body ?? ""} placeholder="What changed on the robot? What is blocked or ready next?" required maxLength={3000} />
-      <div className="flex items-center justify-between gap-3"><p className="text-xs text-muted">Current progress is saved with this update.</p><Button type="submit" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{update ? "Save" : "Post update"}</Button></div>
+      <div className="flex items-center justify-between gap-3"><p className="text-xs text-muted">Current progress is saved with this update.</p><Button className="shrink-0 whitespace-nowrap" type="submit" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{update ? "Save" : "Post update"}</Button></div>
     </form>
   );
 }

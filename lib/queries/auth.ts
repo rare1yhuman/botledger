@@ -26,6 +26,6 @@ export const requireProfile = cache(async (): Promise<Profile> => {
 
 export async function requireAdmin(): Promise<Profile> {
   const profile = await requireProfile();
-  if (profile.role !== "admin") redirect("/");
+  if (profile.role !== "admin") redirect("/inventory");
   return profile;
 }

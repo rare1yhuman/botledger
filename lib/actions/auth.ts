@@ -36,7 +36,7 @@ export async function loginAction(
     await supabase.auth.signOut();
     return { error: "This account is inactive. Ask a team admin for help." };
   }
-  redirect(profile.must_change_password ? "/setup-password" : "/");
+  redirect(profile.must_change_password ? "/setup-password" : "/inventory");
 }
 
 export async function logoutAction() {
@@ -95,5 +95,5 @@ export async function updatePasswordAction(
     .update({ must_change_password: false })
     .eq("id", userData.user.id);
   if (profileError) return { error: "Password changed, but account setup could not be completed." };
-  redirect("/");
+  redirect("/inventory");
 }

@@ -14,7 +14,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
   const data = await getInventoryData(profile.role === "admin");
   return (
     <>
-      <PageHeader eyebrow="Shared stock" title="Stock" description="Find a part, check availability, and record what you take." />
+      <PageHeader eyebrow="Copycats inventory" title="Stock" description="See what is left, then record the parts you take." />
       <InventoryWorkspace {...data} role={profile.role} initiallyCheckout={params.checkout === "1"} initiallyCreate={params.create === "1"} />
     </>
   );

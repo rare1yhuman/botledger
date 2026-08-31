@@ -4,10 +4,10 @@ import { ProjectsWorkspace } from "@/components/projects/projects-workspace";
 import { requireProfile } from "@/lib/queries/auth";
 import { getProjectsData } from "@/lib/queries/projects";
 
-export const metadata: Metadata = { title: "Builds" };
+export const metadata: Metadata = { title: "Projects" };
 
 export default async function ProjectsPage() {
   const profile = await requireProfile();
   const projects = await getProjectsData();
-  return <><PageHeader eyebrow="Robot projects" title="Builds" description="See the next task, current progress, and latest team updates." /><ProjectsWorkspace projects={projects} role={profile.role} /></>;
+  return <><PageHeader eyebrow="Robot work" title="Projects" description="Track progress, complete tasks, and post team updates." /><ProjectsWorkspace projects={projects} role={profile.role} /></>;
 }

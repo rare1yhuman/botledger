@@ -30,7 +30,7 @@ export function InventoryItemDetail({ item, currentUserId, role }: { item: Inven
     <div className="space-y-5">
       <Link href="/inventory" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-muted hover:text-[var(--foreground)]"><ArrowLeft className="h-4 w-4" />Back to Stock</Link>
 
-      {error && <p role="alert" className="rounded-xl bg-[var(--danger-soft)] p-3 text-sm text-[var(--danger)]">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-[var(--danger-soft)] p-3 text-sm text-[var(--danger)]">{error}</p>}
       <section className="section-panel">
         <div className="grid md:grid-cols-[300px_minmax(0,1fr)]">
           <div className="relative flex min-h-64 overflow-hidden bg-[var(--muted-surface)] md:min-h-[340px]">
@@ -41,11 +41,11 @@ export function InventoryItemDetail({ item, currentUserId, role }: { item: Inven
             <h1 className="mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-4xl">{item.name}</h1>
             {item.sku && <p className="mt-1 text-sm text-muted">{item.sku}</p>}
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">Available</p><p className="mt-1 text-2xl font-bold tabular-nums">{item.available_quantity}</p></div>
-              <div className="rounded-xl bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">Total owned</p><p className="mt-1 text-2xl font-bold tabular-nums">{item.total_quantity}</p></div>
+              <div className="rounded-lg bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">Available now</p><p className="mt-1 text-2xl font-bold tabular-nums">{item.available_quantity} of {item.total_quantity}</p></div>
+              <div className="rounded-lg bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">With members</p><p className="mt-1 text-2xl font-bold tabular-nums">{Math.max(0, item.total_quantity - item.available_quantity)}</p></div>
             </div>
             <div className="mt-5 space-y-2 text-sm"><p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-muted" />{item.storage_location || "No storage location"}</p>{item.notes && <p className="leading-6 text-muted">{item.notes}</p>}</div>
-            <div className="mt-auto flex flex-wrap gap-2 pt-6"><Link href="/inventory?checkout=1" className={buttonClass()}><PackagePlus className="h-4 w-4" />Check out</Link>{role === "admin" && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit</Button>}{role === "admin" && !item.is_archived && <Button variant="danger" disabled={pending} onClick={() => { if (!window.confirm(`Archive ${item.name}?`)) return; startTransition(async () => { const result = await archiveInventoryItem(item.id); if (!result.ok) setError(result.error); else router.push("/inventory"); }); }}><Archive className="h-4 w-4" />Archive</Button>}</div>
+            <div className="mt-auto flex flex-wrap gap-2 pt-6">{item.available_quantity > 0 && !item.is_archived && <Link href="/inventory?checkout=1" className={buttonClass()}><PackagePlus className="h-4 w-4" />Check out</Link>}{role === "admin" && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit</Button>}{role === "admin" && !item.is_archived && <Button variant="danger" disabled={pending} onClick={() => { if (!window.confirm(`Archive ${item.name}?`)) return; startTransition(async () => { const result = await archiveInventoryItem(item.id); if (!result.ok) setError(result.error); else router.push("/inventory"); }); }}><Archive className="h-4 w-4" />Archive</Button>}</div>
           </div>
         </div>
       </section>

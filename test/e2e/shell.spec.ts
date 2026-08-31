@@ -11,12 +11,14 @@ test("shows the private sign-in experience when not configured", async ({ page }
 test("publishes an installable manifest and offline page", async ({ page, request }) => {
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBeTruthy();
-  expect((await manifest.json()).name).toContain("BotLedger");
+  const manifestBody = await manifest.json();
+  expect(manifestBody.name).toContain("BotLedger");
+  expect(manifestBody.start_url).toBe("/inventory");
   await page.goto("/offline");
   await expect(page.getByRole("heading", { name: "You’re offline" })).toBeVisible();
 });
 
-test("keeps the paper-and-ink sign-in usable in dark mode", async ({ page }) => {
+test("keeps the Material sign-in usable in dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/login");
   await expect(page.locator("html")).toHaveClass(/dark/);

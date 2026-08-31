@@ -6,22 +6,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export type CoverTone = "paper" | "ink" | "mist";
-
-const coverTones: CoverTone[] = ["paper", "ink", "mist"];
-
-export function coverToneFromId(id: string): CoverTone {
-  let hash = 0;
-  for (const character of id) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return coverTones[hash % coverTones.length];
-}
-
-export const coverToneClasses: Record<CoverTone, string> = {
-  paper: "bg-[var(--paper)] text-[var(--paper-foreground)]",
-  ink: "bg-[var(--ink)] text-[var(--ink-foreground)] [--border:rgba(248,243,228,0.14)] [--muted:rgba(248,243,228,0.62)] [--muted-surface:rgba(248,243,228,0.12)]",
-  mist: "bg-[var(--mist)] text-[var(--mist-foreground)]",
-};
-
 export function calculateProgress(tasks: Pick<ProjectTask, "status" | "archived_at">[]): number {
   const activeTasks = tasks.filter((task) => !task.archived_at);
   if (activeTasks.length === 0) return 0;
@@ -62,4 +46,11 @@ export function initials(name: string): string {
 
 export function isLowStock(item: { available_quantity: number; low_stock_threshold: number }): boolean {
   return item.available_quantity <= item.low_stock_threshold;
+}
+
+export function stockUrgencyRank(item: { is_archived?: boolean; available_quantity: number; low_stock_threshold: number }): number {
+  if (item.is_archived) return 3;
+  if (item.available_quantity === 0) return 0;
+  if (isLowStock(item)) return 1;
+  return 2;
 }

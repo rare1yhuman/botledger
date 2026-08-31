@@ -10,7 +10,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
     <div className="app-shell">
       <aside className="sticky top-0 hidden h-screen flex-col border-r bg-[var(--surface)] p-3 md:flex">
         <div className="px-2 py-2.5"><Logo /></div>
-        <div className="mt-6 flex-1"><DesktopNavigation role={profile.role} /></div>
+        <div className="mt-6 flex-1"><DesktopNavigation /></div>
         <div className="border-t pt-3">
           <Link href="/my-items" className="flex items-center gap-3 rounded-xl p-2 hover:bg-[var(--muted-surface)]">
             <Avatar name={profile.display_name} />

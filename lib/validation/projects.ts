@@ -19,5 +19,5 @@ export const taskSchema = z.object({
 export const updateSchema = z.object({
   id: z.uuid().optional(),
   projectId: z.uuid(),
-  body: z.string().trim().min(2, "Write a short build update.").max(3000),
+  body: z.string().trim().min(2, "Write a short project update.").max(3000),
 });

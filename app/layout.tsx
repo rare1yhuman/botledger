@@ -12,7 +12,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: { default: "BotLedger", template: "%s · BotLedger" },
-  description: "Inventory and robot build operations for Copycats, the autonomous group of Grobots.",
+  description: "Inventory and robot projects for Copycats, the autonomous group of Grobots.",
   applicationName: "BotLedger",
   appleWebApp: { capable: true, title: "BotLedger", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
@@ -23,8 +23,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9e8e3" },
-    { media: "(prefers-color-scheme: dark)", color: "#070707" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
   ],
 };
 

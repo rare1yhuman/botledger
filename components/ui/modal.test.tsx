@@ -8,7 +8,7 @@ describe("Modal", () => {
   it("uses the fullscreen mobile presentation when requested", () => {
     render(<Modal open onClose={() => undefined} title="Part details" mobileMode="fullscreen"><p>Battery data</p></Modal>);
     const dialog = screen.getByRole("dialog", { name: "Part details" });
-    expect(dialog).toHaveClass("h-[100dvh]", "sm:rounded-[20px]");
+    expect(dialog).toHaveClass("h-[100dvh]", "sm:rounded-xl");
     expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
     expect(screen.getByText("Battery data")).toBeInTheDocument();
   });

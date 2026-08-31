@@ -123,52 +123,6 @@ export interface ProjectWithProgress extends Project {
   remainingTasks: number;
 }
 
-export interface DashboardSnapshot {
-  stats: {
-    availableUnits: number;
-    lowStockItems: number;
-    itemsWithCurrentUser: number;
-    remainingTasks: number;
-  };
-  activeBuilds: Array<{
-    id: string;
-    name: string;
-    description: string | null;
-    progress: number;
-    remainingTasks: number;
-  }>;
-  lowStock: Array<{
-    id: string;
-    name: string;
-    category: string | null;
-    availableQuantity: number;
-    totalQuantity: number;
-  }>;
-  currentCustody: Array<{
-    itemId: string;
-    name: string;
-    storageLocation: string | null;
-    quantity: number;
-  }>;
-  recentUpdates: Array<{
-    id: string;
-    projectId: string;
-    body: string;
-    progressSnapshot: number;
-    createdAt: string;
-  }>;
-  assignedTasks: DashboardTaskSummary[];
-}
-
-export interface DashboardTaskSummary {
-  id: string;
-  projectId: string;
-  projectName: string;
-  title: string;
-  status: TaskStatus;
-  dueDate: string | null;
-}
-
 export interface ActionResult<T = undefined> {
   ok: boolean;
   data?: T;

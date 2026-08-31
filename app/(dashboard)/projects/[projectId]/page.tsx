@@ -15,5 +15,5 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const profile = await requireProfile();
   const { projectId } = await params;
   const data = await getProjectDetail(projectId);
-  return <><Link href="/projects" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-muted hover:text-[var(--foreground)]"><ArrowLeft className="h-4 w-4" />All builds</Link><ProjectDetailWorkspace {...data} currentUserId={profile.id} role={profile.role} /></>;
+  return <><Link href="/projects" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-muted hover:text-[var(--foreground)]"><ArrowLeft className="h-4 w-4" />All projects</Link><ProjectDetailWorkspace {...data} currentUserId={profile.id} role={profile.role} /></>;
 }

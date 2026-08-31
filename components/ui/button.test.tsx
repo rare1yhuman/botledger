@@ -10,10 +10,10 @@ describe("Button colors", () => {
     expect(buttonClass()).not.toContain("bg-[var(--primary)]");
   });
 
-  it("keeps a primary action explicit inside an ink card", () => {
-    render(<Card tone="ink"><CardContent><Button>Save</Button></CardContent></Card>);
+  it("keeps a primary action explicit inside a neutral card", () => {
+    render(<Card><CardContent><Button>Save</Button></CardContent></Card>);
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).toHaveClass("bg-[var(--action-primary-bg)]", "text-[var(--action-primary-fg)]");
-    expect(button.closest("div[class*='bg-[var(--ink)]']")).not.toBeNull();
+    expect(button.closest("div[class*='bg-[var(--surface)]']")).not.toBeNull();
   });
 });

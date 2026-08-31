@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, FolderKanban, Plus } from "lucide-react";
-import type { ProjectWithProgress, UserRole } from "@/lib/types";
+import type { ProjectStatus, ProjectWithProgress, UserRole } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,33 +18,40 @@ const ProjectForm = dynamic(() => import("@/components/projects/project-form").t
 });
 
 export function ProjectsWorkspace({ projects, role }: { projects: ProjectWithProgress[]; role: UserRole }) {
-  const [filter, setFilter] = useState<"active" | "completed" | "archived">("active");
+  const [filter, setFilter] = useState<ProjectStatus>("active");
   const [creating, setCreating] = useState(false);
+  const filters: ProjectStatus[] = role === "admin" ? ["active", "completed", "archived"] : ["active", "completed"];
   const visible = projects.filter((project) => project.status === filter);
 
   return (
     <>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex self-start rounded-xl border bg-[var(--surface)] p-1">{(["active", "completed", "archived"] as const).map((status) => <button key={status} type="button" aria-pressed={filter === status} className={`min-h-9 rounded-lg px-3 text-sm font-semibold capitalize transition-colors ${filter === status ? "bg-[var(--action-primary-bg)] text-[var(--action-primary-fg)]" : "text-muted hover:bg-[var(--muted-surface)]"}`} onClick={() => setFilter(status)}>{status}</button>)}</div>
-        {role === "admin" && <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New build</Button>}
+        <div className="inline-flex self-start rounded-lg border bg-[var(--surface)] p-1">
+          {filters.map((status) => <button key={status} type="button" aria-pressed={filter === status} className={`min-h-9 rounded-md px-3 text-sm font-semibold capitalize transition-colors ${filter === status ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "text-muted hover:bg-[var(--muted-surface)]"}`} onClick={() => setFilter(status)}>{status}</button>)}
+        </div>
+        {role === "admin" && <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" />New project</Button>}
       </div>
 
       {visible.length ? (
-        <section className="section-panel" aria-label={`${filter} builds`}>
+        <section className="section-panel" aria-label={`${filter} projects`}>
           <div className="simple-list">
             {visible.map((project) => (
-              <Link key={project.id} href={`/projects/${project.id}`} className="grid min-h-28 grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 hover:bg-[var(--muted-surface)] sm:grid-cols-[96px_minmax(220px,1fr)_minmax(180px,0.7fr)_auto] sm:px-5">
-                <span className="relative flex h-20 w-20 overflow-hidden rounded-xl bg-[var(--muted-surface)] sm:h-24 sm:w-24">{project.image_url ? <Image src={project.image_url} alt="" fill sizes="96px" className="object-cover" /> : <FolderKanban className="m-auto h-6 w-6 text-muted" />}</span>
-                <span className="min-w-0"><span className="flex flex-wrap items-center gap-2"><span className="truncate font-bold">{project.name}</span><Badge tone={project.status === "completed" ? "success" : project.status === "archived" ? "neutral" : "primary"}>{project.status}</Badge></span><span className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{project.description || "No description yet"}</span><span className="mt-3 block sm:hidden"><Progress value={project.progress} /></span></span>
+              <Link key={project.id} href={`/projects/${project.id}`} className="grid min-h-24 grid-cols-[64px_minmax(0,1fr)_20px] items-center gap-3 px-4 py-3 hover:bg-[var(--muted-surface)] sm:grid-cols-[72px_minmax(220px,1fr)_minmax(200px,0.65fr)_20px] sm:gap-4 sm:px-5">
+                <span className="relative flex h-16 w-16 overflow-hidden rounded-lg bg-[var(--muted-surface)] sm:h-[72px] sm:w-[72px]">{project.image_url ? <Image src={project.image_url} alt="" fill sizes="72px" className="object-cover" /> : <FolderKanban className="m-auto h-5 w-5 text-muted" />}</span>
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2"><span className="truncate font-semibold">{project.name}</span><Badge tone={project.status === "completed" ? "success" : project.status === "archived" ? "neutral" : "primary"}>{project.status}</Badge></span>
+                  <span className="mt-1 line-clamp-1 text-xs text-muted">{project.description || "No description yet"}</span>
+                  <span className="mt-3 block sm:hidden"><Progress value={project.progress} label={`${project.remainingTasks} tasks left`} /></span>
+                </span>
                 <span className="hidden sm:block"><Progress value={project.progress} label={`${project.remainingTasks} tasks left`} /></span>
                 <ArrowRight className="h-4 w-4 text-muted" />
               </Link>
             ))}
           </div>
         </section>
-      ) : <section className="section-panel"><EmptyState icon={FolderKanban} title={`No ${filter} builds`} description={filter === "active" ? "Create a build and add the first task." : `Builds marked ${filter} will appear here.`} /></section>}
+      ) : <section className="section-panel"><EmptyState icon={FolderKanban} title={`No ${filter} projects`} description={filter === "active" ? "Create a project and add the first task." : `Projects marked ${filter} will appear here.`} /></section>}
 
-      <Modal open={creating} onClose={() => setCreating(false)} title="Create a build" description="Give the robot a clear name and goal.">{creating && <ProjectForm onSaved={() => setCreating(false)} />}</Modal>
+      <Modal open={creating} onClose={() => setCreating(false)} title="Create a project" description="Give the robot a clear name and goal.">{creating && <ProjectForm onSaved={() => setCreating(false)} />}</Modal>
     </>
   );
 }

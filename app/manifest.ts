@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "BotLedger — Copycats · Grobots",
     short_name: "BotLedger",
-    description: "Track inventory and autonomous robot builds for Copycats · Grobots.",
-    start_url: "/",
+    description: "Track inventory and autonomous robot projects for Copycats · Grobots.",
+    start_url: "/inventory",
     display: "standalone",
-    background_color: "#e9e8e3",
-    theme_color: "#0a0a0a",
+    background_color: "#fafafa",
+    theme_color: "#1976d2",
     orientation: "any",
     categories: ["business", "productivity", "utilities"],
     icons: [
