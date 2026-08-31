@@ -4,25 +4,30 @@ import { useActionState, useEffect } from "react";
 import Image from "next/image";
 import { Loader2 } from "lucide-react";
 import { saveInventoryItem, type InventoryFormState } from "@/lib/actions/inventory";
+import { INVENTORY_CATEGORIES, isInventoryCategory } from "@/lib/inventory-categories";
 import type { InventoryCatalogItem } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Input, Label, Select, Textarea } from "@/components/ui/input";
 
 const initialState: InventoryFormState = { ok: false };
 
 export function InventoryItemForm({ item, onSaved }: { item?: InventoryCatalogItem; onSaved(): void }) {
   const [state, action, pending] = useActionState(saveInventoryItem, initialState);
+  const selectedCategory = isInventoryCategory(item?.category) ? item.category : "";
   useEffect(() => { if (state.ok) onSaved(); }, [state.ok, onSaved]);
   return (
     <form action={action} className="space-y-4">
       {item && <input type="hidden" name="id" value={item.id} />}
       {state.error && <p role="alert" className="rounded-xl bg-[var(--danger-soft)] p-3 text-sm text-[var(--danger)]">{state.error}</p>}
       <div><Label htmlFor="item-name">Item name</Label><Input id="item-name" name="name" defaultValue={item?.name} placeholder="LiPo Battery 4S" required /></div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div><Label htmlFor="item-sku">SKU / code <span className="font-normal text-muted">(optional)</span></Label><Input id="item-sku" name="sku" defaultValue={item?.sku ?? ""} placeholder="BAT-LIPO-4S" /></div>
-        <div><Label htmlFor="item-category">Category</Label><Input id="item-category" name="category" defaultValue={item?.category ?? ""} placeholder="Power" /></div>
+      <div>
+        <Label htmlFor="item-category">Category</Label>
+        <Select id="item-category" name="category" defaultValue={selectedCategory} required>
+          <option value="" disabled>Choose a category</option>
+          {INVENTORY_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+        </Select>
+        {item?.category && !selectedCategory && <p className="mt-1.5 text-xs text-[var(--warning)]">Choose a supported category to replace “{item.category}”.</p>}
       </div>
-      <div><Label htmlFor="item-location">Storage location</Label><Input id="item-location" name="storageLocation" defaultValue={item?.storage_location ?? ""} placeholder="Electronics cabinet · Shelf 2" /></div>
       <div>
         <Label htmlFor="item-image">Part photo <span className="font-normal text-muted">(optional)</span></Label>
         {item?.image_url && <div className="relative mb-3 h-36 overflow-hidden rounded-xl border bg-[var(--muted-surface)]"><Image src={item.image_url} alt={`Current photo of ${item.name}`} fill sizes="(max-width: 640px) 90vw, 560px" className="object-contain" /></div>}

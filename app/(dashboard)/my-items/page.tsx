@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { KeyRound, LogOut, MapPin, PackageCheck, Users } from "lucide-react";
+import { KeyRound, LogOut, PackageCheck, Tag, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,7 @@ export default async function MyItemsPage() {
             <div key={balance.item_id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
               <Link href={`/inventory/${balance.item_id}`} className="min-w-0 flex-1">
                 <span className="flex items-center gap-2"><span className="truncate text-sm font-semibold">{balance.inventory_items?.name}</span><Badge tone="primary">{balance.quantity} with me</Badge></span>
-                <span className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><MapPin className="h-3.5 w-3.5" />{balance.inventory_items?.storage_location || "No location"}</span>
+                <span className="mt-1.5 flex items-center gap-1.5 text-xs text-muted"><Tag className="h-3.5 w-3.5" />{balance.inventory_items?.category || "Uncategorized"}</span>
               </Link>
               <ReturnControl itemId={balance.item_id} max={balance.quantity} />
             </div>

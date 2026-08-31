@@ -4,7 +4,7 @@ import type { CustodyBalance, InventoryCatalogItem, InventoryEventType, Inventor
 
 export async function getInventoryData(includeArchived = false) {
   const supabase = await createClient();
-  let itemsQuery = supabase.from("inventory_items").select("id,name,sku,category,storage_location,notes,image_path,total_quantity,available_quantity,low_stock_threshold,is_archived,created_at,updated_at,item_custody(user_id)").order("name");
+  let itemsQuery = supabase.from("inventory_items").select("id,name,category,notes,image_path,total_quantity,available_quantity,low_stock_threshold,is_archived,created_at,updated_at,item_custody(user_id)").order("name");
   if (!includeArchived) itemsQuery = itemsQuery.eq("is_archived", false);
   const { data } = await itemsQuery;
   const rows = (data ?? []) as unknown as Array<InventoryItem & { item_custody?: Array<{ user_id: string }> }>;
@@ -26,7 +26,7 @@ export async function getMyCustody(userId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("item_custody")
-    .select("*, inventory_items(id,name,category,storage_location)")
+    .select("*, inventory_items(id,name,category)")
     .eq("user_id", userId)
     .gt("quantity", 0)
     .order("updated_at", { ascending: false });
@@ -36,7 +36,7 @@ export async function getMyCustody(userId: string) {
 export async function getInventoryItemWorkspace(itemId: string): Promise<InventoryItemWorkspace> {
   const supabase = await createClient();
   const [itemResult, holdersResult, eventsResult] = await Promise.all([
-    supabase.from("inventory_items").select("id,name,sku,category,storage_location,notes,image_path,total_quantity,available_quantity,low_stock_threshold,is_archived,created_at,updated_at,item_custody(user_id)").eq("id", itemId).single(),
+    supabase.from("inventory_items").select("id,name,category,notes,image_path,total_quantity,available_quantity,low_stock_threshold,is_archived,created_at,updated_at,item_custody(user_id)").eq("id", itemId).single(),
     supabase.from("item_custody").select("user_id,quantity,profiles!item_custody_user_id_fkey(display_name)").eq("item_id", itemId).gt("quantity", 0).order("updated_at", { ascending: false }),
     supabase.from("inventory_events").select("id,event_type,quantity,total_before,total_after,reason,created_at,actor:profiles!inventory_events_actor_id_fkey(display_name)").eq("item_id", itemId).order("created_at", { ascending: false }).limit(20),
   ]);

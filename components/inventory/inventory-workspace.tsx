@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, MapPin, PackagePlus, Plus, Search, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, PackagePlus, Plus, Search, XCircle } from "lucide-react";
 import type { InventoryCatalogItem, UserRole } from "@/lib/types";
 import { isLowStock, stockUrgencyRank } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export function InventoryWorkspace({
   const categories = Array.from(new Set(items.map((item) => item.category).filter(Boolean))).sort() as string[];
   const filtered = useMemo(() => items.filter((item) => {
     const query = search.trim().toLowerCase();
-    const matchesQuery = !query || [item.name, item.sku, item.category, item.storage_location].some((value) => value?.toLowerCase().includes(query));
+    const matchesQuery = !query || [item.name, item.category].some((value) => value?.toLowerCase().includes(query));
     return matchesQuery && (category === "all" || item.category === category);
   }).sort((a, b) => stockUrgencyRank(a) - stockUrgencyRank(b) || a.name.localeCompare(b.name)), [items, search, category]);
 
@@ -78,7 +78,7 @@ export function InventoryWorkspace({
       </section>
 
       <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto_auto]">
-        <div className="relative"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input className="pl-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search parts or locations" aria-label="Search stock" /></div>
+        <div className="relative"><Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /><Input className="pl-10" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search parts" aria-label="Search stock" /></div>
         <Select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Filter stock by category">
           <option value="all">All categories</option>
           {categories.map((value) => <option key={value} value={value}>{value}</option>)}
@@ -95,16 +95,15 @@ export function InventoryWorkspace({
               const tone = item.is_archived ? "neutral" : item.available_quantity === 0 ? "danger" : low ? "warning" : "success";
               const status = item.is_archived ? "Archived" : item.available_quantity === 0 ? "Out" : low ? "Low" : "Ready";
               return (
-                <Link key={item.id} href={`/inventory/${item.id}`} className="grid min-h-22 grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-[var(--muted-surface)] sm:grid-cols-[64px_minmax(190px,1fr)_minmax(150px,0.7fr)_auto_20px] sm:gap-4 sm:px-5">
+                <Link key={item.id} href={`/inventory/${item.id}`} className="grid min-h-22 grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-[var(--muted-surface)] sm:grid-cols-[64px_minmax(190px,1fr)_auto_20px] sm:gap-4 sm:px-5">
                   <span className="relative flex h-14 w-14 overflow-hidden rounded-lg bg-[var(--muted-surface)] sm:h-16 sm:w-16">
                     {item.image_url ? <Image src={item.image_url} alt="" fill sizes="64px" className="object-cover" /> : <Boxes className="m-auto h-5 w-5 text-muted" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{item.name}</span>
-                    <span className="mt-1 block truncate text-xs text-muted">{item.category || "Uncategorized"}{item.sku ? ` · ${item.sku}` : ""}</span>
+                    <span className="mt-1 block truncate text-xs text-muted">{item.category || "Uncategorized"}</span>
                     <span className="mt-1.5 inline-flex sm:hidden"><Badge tone={tone}>{status}</Badge></span>
                   </span>
-                  <span className="hidden min-w-0 items-center gap-1.5 text-xs text-muted sm:flex"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{item.storage_location || "No location"}</span></span>
                   <span className="text-right">
                     <span className="block whitespace-nowrap text-lg font-bold tabular-nums">{item.available_quantity} of {item.total_quantity}</span>
                     <span className="mt-0.5 hidden items-center justify-end gap-2 text-[11px] text-muted sm:flex"><Badge tone={tone}>{status}</Badge>available</span>

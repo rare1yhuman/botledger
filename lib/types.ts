@@ -15,9 +15,7 @@ export interface Profile {
 export interface InventoryItem {
   id: string;
   name: string;
-  sku: string | null;
   category: string | null;
-  storage_location: string | null;
   notes: string | null;
   image_path: string | null;
   total_quantity: number;
@@ -58,7 +56,7 @@ export interface CustodyBalance {
   user_id: string;
   quantity: number;
   updated_at: string;
-  inventory_items?: Pick<InventoryItem, "id" | "name" | "category" | "storage_location">;
+  inventory_items?: Pick<InventoryItem, "id" | "name" | "category">;
   profiles?: Pick<Profile, "id" | "display_name">;
 }
 

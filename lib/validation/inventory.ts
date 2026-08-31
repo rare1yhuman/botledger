@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INVENTORY_CATEGORIES } from "@/lib/inventory-categories";
 
 const optionalFormText = (maxLength: number) => z.preprocess(
   (value) => value == null ? "" : value,
@@ -8,9 +9,7 @@ const optionalFormText = (maxLength: number) => z.preprocess(
 export const inventoryItemSchema = z.object({
   id: z.uuid().optional(),
   name: z.string().trim().min(2, "Enter an item name.").max(100),
-  sku: optionalFormText(50),
-  category: optionalFormText(60),
-  storageLocation: optionalFormText(100),
+  category: z.enum(INVENTORY_CATEGORIES, { error: "Choose a category." }),
   notes: optionalFormText(500),
   totalQuantity: z.coerce.number().int().min(0).max(1_000_000),
   lowStockThreshold: z.coerce.number().int().min(0).max(1_000_000),

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Archive, ArrowLeft, Boxes, Clock3, History, MapPin, PackagePlus, Pencil, UserRound } from "lucide-react";
+import { Archive, ArrowLeft, Boxes, Clock3, History, PackagePlus, Pencil, UserRound } from "lucide-react";
 import type { InventoryItemWorkspace, UserRole } from "@/lib/types";
 import { archiveInventoryItem } from "@/lib/actions/inventory";
 import { formatRelativeTime, isLowStock } from "@/lib/utils";
@@ -39,12 +39,11 @@ export function InventoryItemDetail({ item, currentUserId, role }: { item: Inven
           <div className="flex flex-col p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2"><Badge tone={item.is_archived ? "neutral" : item.available_quantity === 0 ? "danger" : low ? "warning" : "success"}>{item.is_archived ? "Archived" : item.available_quantity === 0 ? "Out of stock" : low ? "Low stock" : "Available"}</Badge>{item.category && <Badge>{item.category}</Badge>}</div>
             <h1 className="mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-4xl">{item.name}</h1>
-            {item.sku && <p className="mt-1 text-sm text-muted">{item.sku}</p>}
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-lg bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">Available now</p><p className="mt-1 text-2xl font-bold tabular-nums">{item.available_quantity} of {item.total_quantity}</p></div>
               <div className="rounded-lg bg-[var(--muted-surface)] p-4"><p className="text-xs text-muted">With members</p><p className="mt-1 text-2xl font-bold tabular-nums">{Math.max(0, item.total_quantity - item.available_quantity)}</p></div>
             </div>
-            <div className="mt-5 space-y-2 text-sm"><p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-muted" />{item.storage_location || "No storage location"}</p>{item.notes && <p className="leading-6 text-muted">{item.notes}</p>}</div>
+            {item.notes && <p className="mt-5 text-sm leading-6 text-muted">{item.notes}</p>}
             <div className="mt-auto flex flex-wrap gap-2 pt-6">{item.available_quantity > 0 && !item.is_archived && <Link href="/inventory?checkout=1" className={buttonClass()}><PackagePlus className="h-4 w-4" />Check out</Link>}{role === "admin" && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" />Edit</Button>}{role === "admin" && !item.is_archived && <Button variant="danger" disabled={pending} onClick={() => { if (!window.confirm(`Archive ${item.name}?`)) return; startTransition(async () => { const result = await archiveInventoryItem(item.id); if (!result.ok) setError(result.error); else router.push("/inventory"); }); }}><Archive className="h-4 w-4" />Archive</Button>}</div>
           </div>
         </div>

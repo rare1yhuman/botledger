@@ -136,9 +136,7 @@ export async function saveInventoryItem(
   const parsed = inventoryItemSchema.safeParse({
     id: formData.get("id") || undefined,
     name: formData.get("name"),
-    sku: formData.get("sku"),
     category: formData.get("category"),
-    storageLocation: formData.get("storageLocation"),
     notes: formData.get("notes"),
     totalQuantity: formData.get("totalQuantity"),
     lowStockThreshold: formData.get("lowStockThreshold"),
@@ -162,7 +160,7 @@ export async function saveInventoryItem(
   if (input.id) {
     const { data: existingItem, error: existingError } = await supabase
       .from("inventory_items")
-      .select("image_path")
+      .select("image_path,sku,storage_location")
       .eq("id", input.id)
       .single();
     if (existingError) {
@@ -173,9 +171,9 @@ export async function saveInventoryItem(
     const { error } = await supabase.rpc("admin_update_inventory_item", {
       p_item_id: input.id,
       p_name: input.name,
-      p_sku: input.sku || null,
-      p_category: input.category || null,
-      p_storage_location: input.storageLocation || null,
+      p_sku: existingItem.sku,
+      p_category: input.category,
+      p_storage_location: existingItem.storage_location,
       p_notes: input.notes || null,
       p_new_total: input.totalQuantity,
       p_low_stock_threshold: input.lowStockThreshold,
@@ -192,9 +190,7 @@ export async function saveInventoryItem(
   } else {
     const { data, error } = await supabase.from("inventory_items").insert({
       name: input.name,
-      sku: input.sku || null,
-      category: input.category || null,
-      storage_location: input.storageLocation || null,
+      category: input.category,
       notes: input.notes || null,
       image_path: uploadedImagePath,
       total_quantity: input.totalQuantity,
