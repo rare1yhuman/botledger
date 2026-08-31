@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin, requireProfile } from "@/lib/queries/auth";
-import { checkoutLinesSchema, inventoryItemSchema, returnItemSchema } from "@/lib/validation/inventory";
-import type { ActionResult, InventoryEventType, InventoryItemDetails } from "@/lib/types";
+import { inventoryItemIdSchema, inventoryItemSchema, inventoryMovementSchema } from "@/lib/validation/inventory";
+import type { ActionResult } from "@/lib/types";
 
 function databaseError<T = undefined>(error: { message: string; code?: string } | null): ActionResult<T> {
   if (!error) return { ok: false, error: "Something went wrong." };
-  const known = ["OUT_OF_STOCK", "INSUFFICIENT_CUSTODY", "ACCOUNT_INACTIVE", "FORBIDDEN", "DUPLICATE_ITEM", "OUTSTANDING_CUSTODY"];
+  const known = ["OUT_OF_STOCK", "INSUFFICIENT_CUSTODY", "INSUFFICIENT_SOURCE", "ACCOUNT_INACTIVE", "FORBIDDEN", "DUPLICATE_ITEM", "OUTSTANDING_CUSTODY", "SAME_LOCATION", "INVALID_LOCATION", "INVALID_QUANTITY", "ITEM_NOT_FOUND", "ITEM_ARCHIVED", "ROBOT_NOT_FOUND", "ROBOT_ARCHIVED"];
   const code = known.find((item) => error.message.includes(item));
   const messages: Record<string, string> = {
     OUT_OF_STOCK: "One or more items no longer have enough available stock.",
@@ -17,35 +17,47 @@ function databaseError<T = undefined>(error: { message: string; code?: string } 
     ACCOUNT_INACTIVE: "This account is inactive.",
     FORBIDDEN: "You do not have permission to perform this action.",
     DUPLICATE_ITEM: "Each item can appear only once.",
-    OUTSTANDING_CUSTODY: "Return all checked-out units before archiving this item.",
+    INSUFFICIENT_SOURCE: "There are not enough parts at that location.",
+    OUTSTANDING_CUSTODY: "Move every assigned unit before archiving this part.",
+    SAME_LOCATION: "Choose a different destination.",
+    INVALID_LOCATION: "Choose a valid source and destination.",
+    INVALID_QUANTITY: "Enter a valid quantity.",
+    ITEM_NOT_FOUND: "This part no longer exists.",
+    ITEM_ARCHIVED: "Archived parts cannot be moved.",
+    ROBOT_NOT_FOUND: "This robot no longer exists.",
+    ROBOT_ARCHIVED: "Parts cannot be moved to an archived robot.",
   };
   return { ok: false, code: code ?? error.code, error: code ? messages[code] : error.message };
 }
 
-export async function checkoutItems(lines: unknown): Promise<ActionResult> {
-  await requireProfile();
-  const parsed = checkoutLinesSchema.safeParse(lines);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message };
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("checkout_items", { p_lines: parsed.data });
-  if (error) return databaseError(error);
-  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath("/my-items");
-  parsed.data.forEach((line) => revalidatePath(`/inventory/${line.itemId}`));
-  return { ok: true };
-}
-
-export async function returnItem(itemId: string, quantity: number, holderId?: string): Promise<ActionResult> {
+export async function moveInventoryPart(input: unknown): Promise<ActionResult> {
   const profile = await requireProfile();
-  const parsed = returnItemSchema.safeParse({ itemId, quantity });
+  const parsed = inventoryMovementSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message };
+  if (parsed.data.destination.type === "discarded" && profile.role !== "admin") {
+    return { ok: false, code: "FORBIDDEN", error: "Only admins can throw parts away." };
+  }
+
   const supabase = await createClient();
-  const functionName = holderId && holderId !== profile.id ? "admin_return_item" : "return_item";
-  const args = functionName === "admin_return_item"
-    ? { p_holder_id: holderId, p_item_id: parsed.data.itemId, p_quantity: parsed.data.quantity }
-    : { p_item_id: parsed.data.itemId, p_quantity: parsed.data.quantity };
-  const { error } = await supabase.rpc(functionName, args);
+  const { source, destination } = parsed.data;
+  const { error } = await supabase.rpc("move_inventory_part", {
+    p_item_id: parsed.data.itemId,
+    p_quantity: parsed.data.quantity,
+    p_source_type: source.type,
+    p_source_id: source.id,
+    p_destination_type: destination.type,
+    p_destination_id: destination.id,
+    p_reason: parsed.data.reason || null,
+  });
   if (error) return databaseError(error);
-  revalidatePath("/"); revalidatePath("/inventory"); revalidatePath(`/inventory/${parsed.data.itemId}`); revalidatePath("/my-items");
+
+  revalidatePath("/");
+  revalidatePath("/inventory");
+  revalidatePath(`/inventory/${parsed.data.itemId}`);
+  revalidatePath("/my-items");
+  revalidatePath("/robots");
+  if (source.type === "robot" && source.id) revalidatePath(`/robots/${source.id}`);
+  if (destination.type === "robot" && destination.id) revalidatePath(`/robots/${destination.id}`);
   return { ok: true };
 }
 
@@ -82,50 +94,6 @@ async function uploadPartImage(file: File) {
 async function removePartImage(path: string | null | undefined) {
   if (!path) return;
   await createAdminClient().storage.from("part-images").remove([path]);
-}
-
-export async function loadInventoryItemDetails(itemId: string): Promise<ActionResult<InventoryItemDetails>> {
-  await requireProfile();
-  const parsed = returnItemSchema.shape.itemId.safeParse(itemId);
-  if (!parsed.success) return { ok: false, error: "Invalid inventory item." };
-
-  const supabase = await createClient();
-  const [holdersResult, eventsResult] = await Promise.all([
-    supabase
-      .from("item_custody")
-      .select("user_id,quantity,profiles!item_custody_user_id_fkey(display_name)")
-      .eq("item_id", parsed.data)
-      .gt("quantity", 0)
-      .order("updated_at", { ascending: false }),
-    supabase
-      .from("inventory_events")
-      .select("id,event_type,quantity,total_before,total_after,reason,created_at,actor:profiles!inventory_events_actor_id_fkey(display_name)")
-      .eq("item_id", parsed.data)
-      .order("created_at", { ascending: false })
-      .limit(10),
-  ]);
-  if (holdersResult.error) return databaseError(holdersResult.error);
-  if (eventsResult.error) return databaseError(eventsResult.error);
-
-  const holders = (holdersResult.data ?? []).map((row) => {
-    const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
-    return { userId: row.user_id, displayName: profile?.display_name ?? "Team member", quantity: row.quantity };
-  });
-  const events = (eventsResult.data ?? []).map((row) => {
-    const actor = Array.isArray(row.actor) ? row.actor[0] : row.actor;
-    return {
-      id: row.id,
-      eventType: row.event_type as InventoryEventType,
-      quantity: row.quantity,
-      totalBefore: row.total_before,
-      totalAfter: row.total_after,
-      actorName: actor?.display_name ?? "System",
-      reason: row.reason,
-      createdAt: row.created_at,
-    };
-  });
-
-  return { ok: true, data: { holders, events } };
 }
 
 export async function saveInventoryItem(
@@ -210,7 +178,7 @@ export async function saveInventoryItem(
 
 export async function archiveInventoryItem(itemId: string): Promise<ActionResult> {
   await requireAdmin();
-  const parsed = returnItemSchema.shape.itemId.safeParse(itemId);
+  const parsed = inventoryItemIdSchema.safeParse(itemId);
   if (!parsed.success) return { ok: false, error: "Invalid inventory item." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("archive_inventory_item", { p_item_id: parsed.data });

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const projectSchema = z.object({
   id: z.uuid().optional(),
-  name: z.string().trim().min(2, "Enter a project name.").max(100),
+  name: z.string().trim().min(2, "Enter a robot name.").max(100),
   description: z.string().trim().max(1000).optional().or(z.literal("")),
 });
 

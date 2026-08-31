@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, FolderKanban, UserRound } from "lucide-react";
+import { Bot, Boxes, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const primary = [
   { href: "/inventory", label: "Stock", icon: Boxes },
-  { href: "/projects", label: "Projects", icon: FolderKanban },
+  { href: "/robots", label: "Robots", icon: Bot },
   { href: "/my-items", label: "Account", icon: UserRound },
 ];
 

@@ -15,7 +15,7 @@ export default function OfflinePage() {
               <WifiOff className="h-7 w-7" />
             </span>
             <h1 className="text-3xl font-extrabold tracking-tight">You’re offline</h1>
-            <p className="mt-2 text-sm text-muted">Reconnect to keep Copycats inventory and project data accurate.</p>
+            <p className="mt-2 text-sm text-muted">Reconnect to keep Copycats inventory and robot data accurate.</p>
             <Link href="/inventory" className={buttonClass({ className: "mt-6" })}>Try again</Link>
           </CardContent>
         </Card>

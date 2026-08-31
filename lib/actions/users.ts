@@ -49,7 +49,7 @@ export async function setMemberActive(userId: string, active: boolean): Promise<
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_member_active", { p_user_id: userId, p_active: active });
   if (error) {
-    if (error.message.includes("OUTSTANDING_CUSTODY")) return { ok: false, error: "Return this member’s checked-out items before deactivating the account." };
+    if (error.message.includes("OUTSTANDING_CUSTODY")) return { ok: false, error: "Move this member’s parts back to Stock before deactivating the account." };
     if (error.message.includes("LAST_ADMIN")) return { ok: false, error: "The team must always have at least one active admin." };
     return { ok: false, error: error.message };
   }

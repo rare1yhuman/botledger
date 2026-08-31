@@ -1,6 +1,6 @@
 # BotLedger — Copycats · Grobots
 
-BotLedger is the private operations workspace for **Copycats**, the autonomous robotics group of **Grobots**. It keeps shared inventory accurate, records which teammate holds each item, and turns robot tasks into visible build progress.
+BotLedger is the private operations workspace for **Copycats**, the autonomous robotics group of **Grobots**. It keeps shared inventory accurate, records whether each part is in Stock, with a teammate, on a robot, or thrown away, and turns robot tasks into visible build progress.
 
 ## Our team
 
@@ -25,8 +25,8 @@ Special mention to **Mayank Gaur** for working hard.
 
 - Admin-created email/password accounts with forced first-login password changes
 - Admin/member permissions enforced in PostgreSQL Row Level Security
-- Atomic multi-item checkout, partial returns, low-stock alerts, custody, and immutable stock history
-- Multiple robot projects with tasks, assignees, due dates, calculated completion, and progress-snapshot updates
+- One simple, atomic part movement flow across Stock, members, robots, and permanent disposal
+- Multiple robots with installed-parts lists, photos, tasks, assignees, due dates, calculated completion, and progress-snapshot updates
 - Responsive phone, tablet, and desktop navigation; light/dark themes; installable PWA shell
 - SQL migrations, bootstrap tooling, unit tests, policy tests, browser smoke tests, and CI
 
@@ -81,4 +81,4 @@ For database policy tests, start the local Supabase stack and run `npm run db:te
 
 Deploy the Next.js project to Vercel or another Node.js host and add the four non-bootstrap environment values from `.env.example`. Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS origin, add `https://YOUR_DOMAIN/auth/callback` in Supabase Auth redirect settings, apply migrations with `npx supabase db push`, and confirm the PWA manifest and service worker are served over HTTPS.
 
-The app requires a network connection for authentication and mutations. Its service worker caches only the offline shell and static icon; private inventory and project responses are never stored for offline use.
+The app requires a network connection for authentication and mutations. Its service worker caches only the offline shell and static icon; private inventory and robot responses are never stored for offline use.

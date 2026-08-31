@@ -10,10 +10,11 @@ import type { ActionResult, ProjectStatus, TaskStatus } from "@/lib/types";
 export interface ProjectFormState extends ActionResult { id?: string }
 
 function fail(error: { message: string; code?: string } | null): ActionResult {
-  const code = ["PROJECT_HAS_OPEN_TASKS", "PROJECT_NOT_ACTIVE", "FORBIDDEN", "LAST_ADMIN"].find((value) => error?.message.includes(value));
+  const code = ["PROJECT_HAS_OPEN_TASKS", "PROJECT_NOT_ACTIVE", "ROBOT_HAS_PARTS", "FORBIDDEN", "LAST_ADMIN"].find((value) => error?.message.includes(value));
   const messages: Record<string, string> = {
-    PROJECT_HAS_OPEN_TASKS: "Complete or archive every open task before completing this project.",
-    PROJECT_NOT_ACTIVE: "Reactivate this project before changing its tasks or updates.",
+    PROJECT_HAS_OPEN_TASKS: "Complete or archive every open task before marking this robot ready.",
+    PROJECT_NOT_ACTIVE: "Move this robot back to Building before changing its tasks or updates.",
+    ROBOT_HAS_PARTS: "Move every part off this robot before archiving it.",
     FORBIDDEN: "You do not have permission to perform this action.",
   };
   return { ok: false, code: code ?? error?.code, error: code ? messages[code] : error?.message ?? "Something went wrong." };
@@ -83,21 +84,21 @@ export async function saveProject(_previous: ProjectFormState, formData: FormDat
       await removeProjectImage(uploadedImagePath);
       return fail(error);
     }
-    revalidatePath("/"); revalidatePath("/projects");
+    revalidatePath("/"); revalidatePath("/robots");
     return { ok: true, id: data.id };
   }
-  revalidatePath("/"); revalidatePath("/projects"); revalidatePath(`/projects/${parsed.data.id}`);
+  revalidatePath("/"); revalidatePath("/robots"); revalidatePath(`/robots/${parsed.data.id}`);
   return { ok: true, id: parsed.data.id };
 }
 
 export async function setProjectStatus(projectId: string, status: ProjectStatus): Promise<ActionResult> {
   await requireAdmin();
   const parsed = projectSchema.shape.id.unwrap().safeParse(projectId);
-  if (!parsed.success || !["active", "completed", "archived"].includes(status)) return { ok: false, error: "Invalid project status." };
+  if (!parsed.success || !["active", "completed", "archived"].includes(status)) return { ok: false, error: "Invalid robot status." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_project_status", { p_project_id: projectId, p_status: status });
   if (error) return fail(error);
-  revalidatePath("/"); revalidatePath("/projects"); revalidatePath(`/projects/${projectId}`);
+  revalidatePath("/"); revalidatePath("/robots"); revalidatePath(`/robots/${projectId}`);
   return { ok: true };
 }
 
@@ -128,10 +129,10 @@ export async function saveTask(_previous: ProjectFormState, formData: FormData):
   } else {
     const { data, error } = await supabase.from("project_tasks").insert({ ...values, project_id: parsed.data.projectId, created_by: profile.id }).select("id").single();
     if (error) return fail(error);
-    revalidatePath("/"); revalidatePath(`/projects/${parsed.data.projectId}`);
+    revalidatePath("/"); revalidatePath(`/robots/${parsed.data.projectId}`);
     return { ok: true, id: data.id };
   }
-  revalidatePath("/"); revalidatePath(`/projects/${parsed.data.projectId}`);
+  revalidatePath("/"); revalidatePath(`/robots/${parsed.data.projectId}`);
   return { ok: true, id: parsed.data.id };
 }
 
@@ -141,7 +142,7 @@ export async function updateTaskStatus(taskId: string, projectId: string, status
   const supabase = await createClient();
   const { error } = await supabase.from("project_tasks").update({ status, updated_by: profile.id, updated_at: new Date().toISOString() }).eq("id", taskId).eq("project_id", projectId);
   if (error) return fail(error);
-  revalidatePath("/"); revalidatePath(`/projects/${projectId}`);
+  revalidatePath("/"); revalidatePath(`/robots/${projectId}`);
   return { ok: true };
 }
 
@@ -150,7 +151,7 @@ export async function archiveTask(taskId: string, projectId: string): Promise<Ac
   const supabase = await createClient();
   const { error } = await supabase.rpc("archive_project_task", { p_task_id: taskId, p_project_id: projectId });
   if (error) return fail(error);
-  revalidatePath("/"); revalidatePath(`/projects/${projectId}`);
+  revalidatePath("/"); revalidatePath(`/robots/${projectId}`);
   return { ok: true };
 }
 
@@ -165,10 +166,10 @@ export async function saveProjectUpdate(_previous: ProjectFormState, formData: F
   } else {
     const { data, error } = await supabase.rpc("create_project_update", { p_project_id: parsed.data.projectId, p_body: parsed.data.body });
     if (error) return fail(error);
-    revalidatePath("/"); revalidatePath(`/projects/${parsed.data.projectId}`);
+    revalidatePath("/"); revalidatePath(`/robots/${parsed.data.projectId}`);
     return { ok: true, id: typeof data === "string" ? data : undefined };
   }
-  revalidatePath("/"); revalidatePath(`/projects/${parsed.data.projectId}`);
+  revalidatePath("/"); revalidatePath(`/robots/${parsed.data.projectId}`);
   return { ok: true, id: parsed.data.id };
 }
 
@@ -177,6 +178,6 @@ export async function deleteProjectUpdate(updateId: string, projectId: string): 
   const supabase = await createClient();
   const { error } = await supabase.from("project_updates").update({ deleted_at: new Date().toISOString() }).eq("id", updateId).eq("project_id", projectId);
   if (error) return fail(error);
-  revalidatePath("/"); revalidatePath(`/projects/${projectId}`);
+  revalidatePath("/"); revalidatePath(`/robots/${projectId}`);
   return { ok: true };
 }

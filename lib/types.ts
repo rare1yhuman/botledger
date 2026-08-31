@@ -1,7 +1,25 @@
 export type UserRole = "admin" | "member";
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type ProjectStatus = "active" | "completed" | "archived";
-export type InventoryEventType = "created" | "adjusted" | "checkout" | "return";
+export type InventoryEventType = "created" | "adjusted" | "checkout" | "return" | "move" | "discard";
+export type InventoryLocationType = "stock" | "member" | "robot" | "discarded";
+
+export interface InventoryLocation {
+  type: InventoryLocationType;
+  id: string | null;
+}
+
+export interface MovementItem {
+  id: string;
+  name: string;
+  availableQuantity: number;
+}
+
+export interface RobotOption {
+  id: string;
+  name: string;
+  status: ProjectStatus;
+}
 
 export interface Profile {
   id: string;
@@ -31,12 +49,20 @@ export interface InventoryCatalogItem extends InventoryItem {
   image_url: string | null;
 }
 
+export interface RobotPartBalance {
+  robotId: string;
+  robotName: string;
+  quantity: number;
+}
+
 export interface InventoryItemDetails {
   holders: Array<{
     userId: string;
     displayName: string;
     quantity: number;
   }>;
+  robots: RobotPartBalance[];
+  discardedQuantity: number;
   events: Array<{
     id: string;
     eventType: InventoryEventType;
@@ -45,6 +71,10 @@ export interface InventoryItemDetails {
     totalAfter: number | null;
     actorName: string;
     reason: string | null;
+    sourceType: InventoryLocationType | null;
+    sourceLabel: string | null;
+    destinationType: InventoryLocationType | null;
+    destinationLabel: string | null;
     createdAt: string;
   }>;
 }
@@ -70,7 +100,19 @@ export interface InventoryEvent {
   actor_id: string;
   holder_id: string | null;
   reason: string | null;
+  source_type: InventoryLocationType | null;
+  source_id: string | null;
+  destination_type: InventoryLocationType | null;
+  destination_id: string | null;
   created_at: string;
+}
+
+export interface RobotInventoryPart {
+  robot_id: string;
+  item_id: string;
+  quantity: number;
+  updated_at: string;
+  item: InventoryItem & { image_url: string | null };
 }
 
 export interface Project {

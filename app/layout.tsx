@@ -12,7 +12,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: { default: "BotLedger", template: "%s · BotLedger" },
-  description: "Inventory and robot projects for Copycats, the autonomous group of Grobots.",
+  description: "Inventory, robots, and build progress for Copycats, the autonomous group of Grobots.",
   applicationName: "BotLedger",
   appleWebApp: { capable: true, title: "BotLedger", statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: "/icon.svg" },

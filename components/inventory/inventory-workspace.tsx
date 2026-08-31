@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, PackagePlus, Plus, Search, XCircle } from "lucide-react";
-import type { InventoryCatalogItem, UserRole } from "@/lib/types";
+import { AlertTriangle, ArrowRight, Boxes, CheckCircle2, MoveRight, Plus, Search, XCircle } from "lucide-react";
+import type { InventoryCatalogItem, RobotOption, UserRole } from "@/lib/types";
 import { isLowStock, stockUrgencyRank } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
@@ -18,23 +18,27 @@ function FormLoading() {
   return <div className="space-y-4"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-24" /><Skeleton className="h-12" /></div>;
 }
 
-const CheckoutForm = dynamic(() => import("@/components/inventory/checkout-form").then((module) => module.CheckoutForm), { loading: FormLoading });
+const PartMovementForm = dynamic(() => import("@/components/inventory/part-movement-form").then((module) => module.PartMovementForm), { loading: FormLoading });
 const InventoryItemForm = dynamic(() => import("@/components/inventory/inventory-item-form").then((module) => module.InventoryItemForm), { loading: FormLoading });
 
 export function InventoryWorkspace({
   items,
+  robots,
+  currentUserId,
   role,
-  initiallyCheckout = false,
+  initiallyMove = false,
   initiallyCreate = false,
 }: {
   items: InventoryCatalogItem[];
+  robots: RobotOption[];
+  currentUserId: string;
   role: UserRole;
-  initiallyCheckout?: boolean;
+  initiallyMove?: boolean;
   initiallyCreate?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [checkoutOpen, setCheckoutOpen] = useState(initiallyCheckout);
+  const [moveOpen, setMoveOpen] = useState(initiallyMove);
   const [createOpen, setCreateOpen] = useState(initiallyCreate);
   const [message, setMessage] = useState<string>();
   const activeItems = items.filter((item) => !item.is_archived);
@@ -49,7 +53,7 @@ export function InventoryWorkspace({
   }).sort((a, b) => stockUrgencyRank(a) - stockUrgencyRank(b) || a.name.localeCompare(b.name)), [items, search, category]);
 
   function completed(text: string) {
-    setCheckoutOpen(false);
+    setMoveOpen(false);
     setCreateOpen(false);
     setMessage(text);
     window.setTimeout(() => setMessage(undefined), 4000);
@@ -83,7 +87,7 @@ export function InventoryWorkspace({
           <option value="all">All categories</option>
           {categories.map((value) => <option key={value} value={value}>{value}</option>)}
         </Select>
-        <Button onClick={() => setCheckoutOpen(true)}><PackagePlus className="h-4 w-4" />Check out</Button>
+        <Button onClick={() => setMoveOpen(true)}><MoveRight className="h-4 w-4" />Move part</Button>
         {role === "admin" && <Button variant="secondary" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4" />Add part</Button>}
       </div>
 
@@ -117,8 +121,8 @@ export function InventoryWorkspace({
         </section>
       ) : <section className="section-panel"><EmptyState icon={Boxes} title="No parts found" description={items.length ? "Try another search or category." : "An admin can add the first part."} /></section>}
 
-      <Modal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} title="Check out parts" description="Choose the parts you are taking.">
-        {checkoutOpen && <CheckoutForm items={activeItems} onComplete={() => completed("Parts checked out.")} />}
+      <Modal open={moveOpen} onClose={() => setMoveOpen(false)} title="Move a part" description="Choose where the part is now.">
+        {moveOpen && <PartMovementForm source={{ type: "stock", id: null, label: "Stock" }} items={activeItems.filter((item) => item.available_quantity > 0).map((item) => ({ id: item.id, name: item.name, availableQuantity: item.available_quantity }))} robots={robots} currentUserId={currentUserId} role={role} onComplete={completed} />}
       </Modal>
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Add a part" description="Add it to the shared stock list.">
         {createOpen && <InventoryItemForm onSaved={() => completed("Part added.")} />}
